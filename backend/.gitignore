@@ -1,0 +1,25 @@
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Python Virtual Environment
+.venv/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Development Tools
+.mypy_cache/
+.ruff_cache/

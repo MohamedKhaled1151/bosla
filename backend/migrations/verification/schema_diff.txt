@@ -1,0 +1,229 @@
+--- original_schema.sql
++++ test_schema.sql
+@@ -649,8 +649,8 @@
+     completed_at timestamp with time zone,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     CONSTRAINT ai_runs_period_check CHECK ((period_end > period_start)),
+-    CONSTRAINT ai_runs_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'processing'::character varying, 'completed'::character varying, 'failed'::character varying])::text[]))),
+-    CONSTRAINT ai_runs_type_check CHECK (((analysis_type)::text = ANY ((ARRAY['daily_analysis'::character varying, 'weekly_analysis'::character varying, 'monthly_analysis'::character varying, 'productivity_analysis'::character varying, 'plan_generation'::character varying, 'plan_adaptation'::character varying])::text[])))
++    CONSTRAINT ai_runs_status_check CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('processing'::character varying)::text, ('completed'::character varying)::text, ('failed'::character varying)::text]))),
++    CONSTRAINT ai_runs_type_check CHECK (((analysis_type)::text = ANY (ARRAY[('daily_analysis'::character varying)::text, ('weekly_analysis'::character varying)::text, ('monthly_analysis'::character varying)::text, ('productivity_analysis'::character varying)::text, ('plan_generation'::character varying)::text, ('plan_adaptation'::character varying)::text])))
+ );
+ 
+ 
+@@ -669,8 +669,8 @@
+     evidence jsonb DEFAULT '{}'::jsonb NOT NULL,
+     is_read boolean DEFAULT false NOT NULL,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+-    CONSTRAINT insights_severity_check CHECK (((severity)::text = ANY ((ARRAY['info'::character varying, 'positive'::character varying, 'warning'::character varying])::text[]))),
+-    CONSTRAINT insights_type_check CHECK (((insight_type)::text = ANY ((ARRAY['time_usage'::character varying, 'focus_pattern'::character varying, 'productivity'::character varying, 'behavior_pattern'::character varying, 'planning_accuracy'::character varying, 'goal_progress'::character varying])::text[])))
++    CONSTRAINT insights_severity_check CHECK (((severity)::text = ANY (ARRAY[('info'::character varying)::text, ('positive'::character varying)::text, ('warning'::character varying)::text]))),
++    CONSTRAINT insights_type_check CHECK (((insight_type)::text = ANY (ARRAY[('time_usage'::character varying)::text, ('focus_pattern'::character varying)::text, ('productivity'::character varying)::text, ('behavior_pattern'::character varying)::text, ('planning_accuracy'::character varying)::text, ('goal_progress'::character varying)::text])))
+ );
+ 
+ 
+@@ -691,9 +691,9 @@
+     responded_at timestamp with time zone,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+-    CONSTRAINT recommendations_priority_check CHECK (((priority)::text = ANY ((ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying])::text[]))),
+-    CONSTRAINT recommendations_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'accepted'::character varying, 'rejected'::character varying, 'applied'::character varying, 'expired'::character varying])::text[]))),
+-    CONSTRAINT recommendations_type_check CHECK (((recommendation_type)::text = ANY ((ARRAY['schedule_change'::character varying, 'focus_improvement'::character varying, 'break_adjustment'::character varying, 'goal_adjustment'::character varying, 'time_management'::character varying, 'habit_improvement'::character varying])::text[])))
++    CONSTRAINT recommendations_priority_check CHECK (((priority)::text = ANY (ARRAY[('low'::character varying)::text, ('medium'::character varying)::text, ('high'::character varying)::text]))),
++    CONSTRAINT recommendations_status_check CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('accepted'::character varying)::text, ('rejected'::character varying)::text, ('applied'::character varying)::text, ('expired'::character varying)::text]))),
++    CONSTRAINT recommendations_type_check CHECK (((recommendation_type)::text = ANY (ARRAY[('schedule_change'::character varying)::text, ('focus_improvement'::character varying)::text, ('break_adjustment'::character varying)::text, ('goal_adjustment'::character varying)::text, ('time_management'::character varying)::text, ('habit_improvement'::character varying)::text])))
+ );
+ 
+ 
+@@ -734,7 +734,7 @@
+     last_synced_at timestamp with time zone,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+-    CONSTRAINT devices_platform_check CHECK (((platform)::text = ANY ((ARRAY['android'::character varying, 'ios'::character varying, 'windows'::character varying, 'macos'::character varying, 'linux'::character varying, 'web'::character varying, 'wear_os'::character varying, 'watchos'::character varying])::text[])))
++    CONSTRAINT devices_platform_check CHECK (((platform)::text = ANY (ARRAY[('android'::character varying)::text, ('ios'::character varying)::text, ('windows'::character varying)::text, ('macos'::character varying)::text, ('linux'::character varying)::text, ('web'::character varying)::text, ('wear_os'::character varying)::text, ('watchos'::character varying)::text])))
+ );
+ 
+ 
+@@ -754,8 +754,8 @@
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     CONSTRAINT goals_completion_check CHECK (((((status)::text = 'completed'::text) AND (completed_at IS NOT NULL)) OR (((status)::text <> 'completed'::text) AND (completed_at IS NULL)))),
+-    CONSTRAINT goals_priority_check CHECK (((priority)::text = ANY ((ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying])::text[]))),
+-    CONSTRAINT goals_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'paused'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[]))),
++    CONSTRAINT goals_priority_check CHECK (((priority)::text = ANY (ARRAY[('low'::character varying)::text, ('medium'::character varying)::text, ('high'::character varying)::text]))),
++    CONSTRAINT goals_status_check CHECK (((status)::text = ANY (ARRAY[('active'::character varying)::text, ('paused'::character varying)::text, ('completed'::character varying)::text, ('cancelled'::character varying)::text]))),
+     CONSTRAINT goals_title_check CHECK ((TRIM(BOTH FROM title) <> ''::text))
+ );
+ 
+@@ -779,8 +779,8 @@
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     CONSTRAINT deliveries_attempts_check CHECK ((attempts >= 0)),
+-    CONSTRAINT deliveries_channel_check CHECK (((channel)::text = ANY ((ARRAY['push'::character varying, 'in_app'::character varying])::text[]))),
+-    CONSTRAINT deliveries_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'sent'::character varying, 'delivered'::character varying, 'failed'::character varying])::text[])))
++    CONSTRAINT deliveries_channel_check CHECK (((channel)::text = ANY (ARRAY[('push'::character varying)::text, ('in_app'::character varying)::text]))),
++    CONSTRAINT deliveries_status_check CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('sent'::character varying)::text, ('delivered'::character varying)::text, ('failed'::character varying)::text])))
+ );
+ 
+ 
+@@ -799,8 +799,8 @@
+     scheduled_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     read_at timestamp with time zone,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+-    CONSTRAINT notifications_priority_check CHECK (((priority)::text = ANY ((ARRAY['low'::character varying, 'normal'::character varying, 'high'::character varying])::text[]))),
+-    CONSTRAINT notifications_type_check CHECK (((notification_type)::text = ANY ((ARRAY['task_reminder'::character varying, 'plan_reminder'::character varying, 'presence_check'::character varying, 'focus_completed'::character varying, 'goal_reminder'::character varying, 'ai_insight'::character varying, 'ai_recommendation'::character varying, 'system'::character varying])::text[])))
++    CONSTRAINT notifications_priority_check CHECK (((priority)::text = ANY (ARRAY[('low'::character varying)::text, ('normal'::character varying)::text, ('high'::character varying)::text]))),
++    CONSTRAINT notifications_type_check CHECK (((notification_type)::text = ANY (ARRAY[('task_reminder'::character varying)::text, ('plan_reminder'::character varying)::text, ('presence_check'::character varying)::text, ('focus_completed'::character varying)::text, ('goal_reminder'::character varying)::text, ('ai_insight'::character varying)::text, ('ai_recommendation'::character varying)::text, ('system'::character varying)::text])))
+ );
+ 
+ 
+@@ -824,11 +824,11 @@
+     is_fixed boolean DEFAULT false NOT NULL,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+-    CONSTRAINT plan_items_priority_check CHECK (((priority)::text = ANY ((ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying])::text[]))),
+-    CONSTRAINT plan_items_status_check CHECK (((status)::text = ANY ((ARRAY['scheduled'::character varying, 'in_progress'::character varying, 'completed'::character varying, 'skipped'::character varying, 'cancelled'::character varying])::text[]))),
++    CONSTRAINT plan_items_priority_check CHECK (((priority)::text = ANY (ARRAY[('low'::character varying)::text, ('medium'::character varying)::text, ('high'::character varying)::text]))),
++    CONSTRAINT plan_items_status_check CHECK (((status)::text = ANY (ARRAY[('scheduled'::character varying)::text, ('in_progress'::character varying)::text, ('completed'::character varying)::text, ('skipped'::character varying)::text, ('cancelled'::character varying)::text]))),
+     CONSTRAINT plan_items_time_check CHECK ((scheduled_end > scheduled_start)),
+     CONSTRAINT plan_items_title_check CHECK ((TRIM(BOTH FROM title) <> ''::text)),
+-    CONSTRAINT plan_items_type_check CHECK (((item_type)::text = ANY ((ARRAY['activity'::character varying, 'task'::character varying, 'event'::character varying, 'break'::character varying])::text[])))
++    CONSTRAINT plan_items_type_check CHECK (((item_type)::text = ANY (ARRAY[('activity'::character varying)::text, ('task'::character varying)::text, ('event'::character varying)::text, ('break'::character varying)::text])))
+ );
+ 
+ 
+@@ -847,7 +847,7 @@
+     previous_snapshot jsonb NOT NULL,
+     new_snapshot jsonb NOT NULL,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+-    CONSTRAINT revisions_source_check CHECK (((change_source)::text = ANY ((ARRAY['manual'::character varying, 'ai'::character varying, 'system'::character varying])::text[]))),
++    CONSTRAINT revisions_source_check CHECK (((change_source)::text = ANY (ARRAY[('manual'::character varying)::text, ('ai'::character varying)::text, ('system'::character varying)::text]))),
+     CONSTRAINT revisions_version_check CHECK ((version_number > 0))
+ );
+ 
+@@ -872,10 +872,10 @@
+     ai_analysis_run_id uuid,
+     CONSTRAINT plans_daily_date_check CHECK ((((plan_type)::text <> 'daily'::text) OR (start_date = end_date))),
+     CONSTRAINT plans_date_check CHECK ((end_date >= start_date)),
+-    CONSTRAINT plans_source_check CHECK (((source)::text = ANY ((ARRAY['manual'::character varying, 'ai'::character varying, 'hybrid'::character varying])::text[]))),
+-    CONSTRAINT plans_status_check CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'active'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[]))),
++    CONSTRAINT plans_source_check CHECK (((source)::text = ANY (ARRAY[('manual'::character varying)::text, ('ai'::character varying)::text, ('hybrid'::character varying)::text]))),
++    CONSTRAINT plans_status_check CHECK (((status)::text = ANY (ARRAY[('draft'::character varying)::text, ('active'::character varying)::text, ('completed'::character varying)::text, ('cancelled'::character varying)::text]))),
+     CONSTRAINT plans_title_check CHECK ((TRIM(BOTH FROM title) <> ''::text)),
+-    CONSTRAINT plans_type_check CHECK (((plan_type)::text = ANY ((ARRAY['daily'::character varying, 'weekly'::character varying, 'monthly'::character varying, 'custom'::character varying])::text[])))
++    CONSTRAINT plans_type_check CHECK (((plan_type)::text = ANY (ARRAY[('daily'::character varying)::text, ('weekly'::character varying)::text, ('monthly'::character varying)::text, ('custom'::character varying)::text])))
+ );
+ 
+ 
+@@ -893,9 +893,9 @@
+     response_platform character varying(20),
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     CONSTRAINT presence_expiration_check CHECK ((expires_at > requested_at)),
+-    CONSTRAINT presence_response_status_check CHECK (((((status)::text = ANY ((ARRAY['confirmed'::character varying, 'denied'::character varying])::text[])) AND (responded_at IS NOT NULL)) OR (((status)::text = ANY ((ARRAY['pending'::character varying, 'expired'::character varying, 'cancelled'::character varying])::text[])) AND (responded_at IS NULL)))),
++    CONSTRAINT presence_response_status_check CHECK (((((status)::text = ANY (ARRAY[('confirmed'::character varying)::text, ('denied'::character varying)::text])) AND (responded_at IS NOT NULL)) OR (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('expired'::character varying)::text, ('cancelled'::character varying)::text])) AND (responded_at IS NULL)))),
+     CONSTRAINT presence_response_time_check CHECK (((responded_at IS NULL) OR ((responded_at >= requested_at) AND (responded_at <= expires_at)))),
+-    CONSTRAINT presence_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'confirmed'::character varying, 'denied'::character varying, 'expired'::character varying, 'cancelled'::character varying])::text[])))
++    CONSTRAINT presence_status_check CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('confirmed'::character varying)::text, ('denied'::character varying)::text, ('expired'::character varying)::text, ('cancelled'::character varying)::text])))
+ );
+ 
+ 
+@@ -951,11 +951,11 @@
+     task_id uuid,
+     plan_item_id uuid,
+     device_id uuid,
+-    CONSTRAINT sessions_completion_check CHECK (((((status)::text = ANY ((ARRAY['completed'::character varying, 'cancelled'::character varying])::text[])) AND (ended_at IS NOT NULL)) OR (((status)::text = ANY ((ARRAY['running'::character varying, 'paused'::character varying])::text[])) AND (ended_at IS NULL)))),
+-    CONSTRAINT sessions_status_check CHECK (((status)::text = ANY ((ARRAY['running'::character varying, 'paused'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[]))),
++    CONSTRAINT sessions_completion_check CHECK (((((status)::text = ANY (ARRAY[('completed'::character varying)::text, ('cancelled'::character varying)::text])) AND (ended_at IS NOT NULL)) OR (((status)::text = ANY (ARRAY[('running'::character varying)::text, ('paused'::character varying)::text])) AND (ended_at IS NULL)))),
++    CONSTRAINT sessions_status_check CHECK (((status)::text = ANY (ARRAY[('running'::character varying)::text, ('paused'::character varying)::text, ('completed'::character varying)::text, ('cancelled'::character varying)::text]))),
+     CONSTRAINT sessions_target_check CHECK (((target_duration_seconds IS NULL) OR (target_duration_seconds > 0))),
+     CONSTRAINT sessions_time_check CHECK (((ended_at IS NULL) OR (ended_at >= started_at))),
+-    CONSTRAINT sessions_type_check CHECK (((session_type)::text = ANY ((ARRAY['stopwatch'::character varying, 'focus'::character varying, 'manual'::character varying])::text[])))
++    CONSTRAINT sessions_type_check CHECK (((session_type)::text = ANY (ARRAY[('stopwatch'::character varying)::text, ('focus'::character varying)::text, ('manual'::character varying)::text])))
+ );
+ 
+ 
+@@ -1016,8 +1016,8 @@
+     processed_at timestamp with time zone,
+     error_message text,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+-    CONSTRAINT sync_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'processing'::character varying, 'completed'::character varying, 'failed'::character varying, 'conflict'::character varying])::text[]))),
+-    CONSTRAINT sync_type_check CHECK (((operation_type)::text = ANY ((ARRAY['create'::character varying, 'update'::character varying, 'delete'::character varying])::text[])))
++    CONSTRAINT sync_status_check CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('processing'::character varying)::text, ('completed'::character varying)::text, ('failed'::character varying)::text, ('conflict'::character varying)::text]))),
++    CONSTRAINT sync_type_check CHECK (((operation_type)::text = ANY (ARRAY[('create'::character varying)::text, ('update'::character varying)::text, ('delete'::character varying)::text])))
+ );
+ 
+ 
+@@ -1041,8 +1041,8 @@
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     CONSTRAINT tasks_completion_check CHECK (((((status)::text = 'completed'::text) AND (completed_at IS NOT NULL)) OR (((status)::text <> 'completed'::text) AND (completed_at IS NULL)))),
+     CONSTRAINT tasks_duration_check CHECK (((estimated_duration_seconds IS NULL) OR (estimated_duration_seconds > 0))),
+-    CONSTRAINT tasks_priority_check CHECK (((priority)::text = ANY ((ARRAY['low'::character varying, 'medium'::character varying, 'high'::character varying])::text[]))),
+-    CONSTRAINT tasks_status_check CHECK (((status)::text = ANY ((ARRAY['pending'::character varying, 'in_progress'::character varying, 'completed'::character varying, 'cancelled'::character varying])::text[]))),
++    CONSTRAINT tasks_priority_check CHECK (((priority)::text = ANY (ARRAY[('low'::character varying)::text, ('medium'::character varying)::text, ('high'::character varying)::text]))),
++    CONSTRAINT tasks_status_check CHECK (((status)::text = ANY (ARRAY[('pending'::character varying)::text, ('in_progress'::character varying)::text, ('completed'::character varying)::text, ('cancelled'::character varying)::text]))),
+     CONSTRAINT tasks_title_check CHECK ((TRIM(BOTH FROM title) <> ''::text))
+ );
+ 
+@@ -1059,7 +1059,7 @@
+     provider_email character varying(255),
+     linked_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     last_used_at timestamp with time zone,
+-    CONSTRAINT auth_provider_type_check CHECK (((provider)::text = ANY ((ARRAY['google'::character varying, 'apple'::character varying])::text[])))
++    CONSTRAINT auth_provider_type_check CHECK (((provider)::text = ANY (ARRAY[('google'::character varying)::text, ('apple'::character varying)::text])))
+ );
+ 
+ 
+@@ -1076,7 +1076,7 @@
+     week_start_day smallint DEFAULT 6 NOT NULL,
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+-    CONSTRAINT preferences_theme_check CHECK (((theme)::text = ANY ((ARRAY['light'::character varying, 'dark'::character varying, 'system'::character varying])::text[]))),
++    CONSTRAINT preferences_theme_check CHECK (((theme)::text = ANY (ARRAY[('light'::character varying)::text, ('dark'::character varying)::text, ('system'::character varying)::text]))),
+     CONSTRAINT preferences_week_start_check CHECK (((week_start_day >= 0) AND (week_start_day <= 6)))
+ );
+ 
+@@ -1117,7 +1117,7 @@
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     CONSTRAINT preferences_break_check CHECK (((preferred_break_minutes >= 0) AND (preferred_break_minutes <= 1440))),
+     CONSTRAINT preferences_buffer_check CHECK (((planning_buffer_minutes >= 0) AND (planning_buffer_minutes <= 1440))),
+-    CONSTRAINT preferences_energy_check CHECK (((preferred_energy_period)::text = ANY ((ARRAY['morning'::character varying, 'afternoon'::character varying, 'evening'::character varying, 'night'::character varying, 'flexible'::character varying])::text[]))),
++    CONSTRAINT preferences_energy_check CHECK (((preferred_energy_period)::text = ANY (ARRAY[('morning'::character varying)::text, ('afternoon'::character varying)::text, ('evening'::character varying)::text, ('night'::character varying)::text, ('flexible'::character varying)::text]))),
+     CONSTRAINT preferences_focus_check CHECK (((preferred_focus_minutes >= 1) AND (preferred_focus_minutes <= 1440))),
+     CONSTRAINT preferences_productivity_check CHECK (((daily_productive_minutes >= 0) AND (daily_productive_minutes <= 1440)))
+ );
+@@ -1160,7 +1160,7 @@
+     CONSTRAINT routines_day_check CHECK (((day_of_week >= 0) AND (day_of_week <= 6))),
+     CONSTRAINT routines_time_check CHECK ((((crosses_midnight = false) AND (end_time > start_time)) OR ((crosses_midnight = true) AND (end_time < start_time)))),
+     CONSTRAINT routines_title_check CHECK ((TRIM(BOTH FROM title) <> ''::text)),
+-    CONSTRAINT routines_type_check CHECK (((routine_type)::text = ANY ((ARRAY['sleep'::character varying, 'work'::character varying, 'study'::character varying, 'exercise'::character varying, 'meal'::character varying, 'personal'::character varying, 'other'::character varying])::text[])))
++    CONSTRAINT routines_type_check CHECK (((routine_type)::text = ANY (ARRAY[('sleep'::character varying)::text, ('work'::character varying)::text, ('study'::character varying)::text, ('exercise'::character varying)::text, ('meal'::character varying)::text, ('personal'::character varying)::text, ('other'::character varying)::text])))
+ );
+ 
+ 
+@@ -1178,7 +1178,7 @@
+     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+     deleted_at timestamp with time zone,
+-    CONSTRAINT users_status_check CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'pending'::character varying, 'suspended'::character varying, 'deleted'::character varying])::text[])))
++    CONSTRAINT users_status_check CHECK (((status)::text = ANY (ARRAY[('active'::character varying)::text, ('pending'::character varying)::text, ('suspended'::character varying)::text, ('deleted'::character varying)::text])))
+ );
+ 
+ 
+@@ -1435,7 +1435,7 @@
+ --
+ 
+ ALTER TABLE ONLY public.time_sessions
+-    ADD CONSTRAINT sessions_no_overlap EXCLUDE USING gist (user_id WITH =, tstzrange(started_at, ended_at, '[)'::text) WITH &&) WHERE (((status)::text = ANY ((ARRAY['running'::character varying, 'paused'::character varying, 'completed'::character varying])::text[])));
++    ADD CONSTRAINT sessions_no_overlap EXCLUDE USING gist (user_id WITH =, tstzrange(started_at, ended_at, '[)'::text) WITH &&) WHERE (((status)::text = ANY (ARRAY[('running'::character varying)::text, ('paused'::character varying)::text, ('completed'::character varying)::text])));
+ 
+ 
+ --
+@@ -1761,7 +1761,7 @@
+ -- Name: sessions_one_active_per_user; Type: INDEX; Schema: public; Owner: -
+ --
+ 
+-CREATE UNIQUE INDEX sessions_one_active_per_user ON public.time_sessions USING btree (user_id) WHERE ((status)::text = ANY ((ARRAY['running'::character varying, 'paused'::character varying])::text[]));
++CREATE UNIQUE INDEX sessions_one_active_per_user ON public.time_sessions USING btree (user_id) WHERE ((status)::text = ANY (ARRAY[('running'::character varying)::text, ('paused'::character varying)::text]));
+ 
+ 
+ --

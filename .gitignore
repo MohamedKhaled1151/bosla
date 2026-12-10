@@ -1,0 +1,42 @@
+﻿# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Database
+backups/
+*.backup
+*.dump
+
+# Secrets
+secrets/
+credentials/
+*service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+
+# Logs
+logs/
+*.log
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
