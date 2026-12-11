@@ -1,0 +1,69 @@
+{
+  "@@locale": "en",
+
+  "appName": "Bosla",
+  "appTagline": "Plan Around Reality",
+
+  "home": "Home",
+  "planner": "Planner",
+  "tasks": "Tasks",
+  "insights": "Insights",
+  "more": "More",
+
+  "activities": "Activities",
+  "goals": "Goals",
+  "focus": "Focus",
+  "sessions": "Sessions",
+  "analytics": "Analytics",
+  "calendar": "Calendar",
+  "notifications": "Notifications",
+
+  "profile": "Profile",
+  "settings": "Settings",
+
+  "continueText": "Continue",
+  "getStarted": "Get Started",
+  "next": "Next",
+  "skip": "Skip",
+  "back": "Back",
+  "save": "Save",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "delete": "Delete",
+  "edit": "Edit",
+  "done": "Done",
+  "retry": "Try Again",
+  "search": "Search",
+  "loading": "Loading...",
+  "success": "Success",
+
+  "login": "Sign In",
+  "register": "Create Account",
+  "logout": "Sign Out",
+  "email": "Email Address",
+  "password": "Password",
+  "confirmPassword": "Confirm Password",
+  "forgotPassword": "Forgot Password?",
+  "fullName": "Full Name",
+  "verificationCode": "Verification Code",
+
+  "startFocus": "Start Focus Session",
+  "pause": "Pause",
+  "resume": "Resume",
+  "stop": "Stop",
+
+  "today": "Today",
+  "thisWeek": "This Week",
+  "dailyTarget": "Daily Target",
+  "trackedTime": "Tracked Time",
+
+  "noInternet": "No Internet Connection",
+  "somethingWentWrong": "Something went wrong",
+  "noData": "No data available",
+
+  "language": "Language",
+  "theme": "Theme",
+  "darkMode": "Dark Mode",
+  "lightMode": "Light Mode",
+  "systemMode": "System Default"
+}
