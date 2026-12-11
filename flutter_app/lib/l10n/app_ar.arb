@@ -1,0 +1,69 @@
+{
+  "@@locale": "ar",
+
+  "appName": "بوصلة",
+  "appTagline": "خطط وفق واقعك",
+
+  "home": "الرئيسية",
+  "planner": "التخطيط",
+  "tasks": "المهام",
+  "insights": "الرؤى",
+  "more": "المزيد",
+
+  "activities": "الأنشطة",
+  "goals": "الأهداف",
+  "focus": "التركيز",
+  "sessions": "الجلسات",
+  "analytics": "التحليلات",
+  "calendar": "التقويم",
+  "notifications": "الإشعارات",
+
+  "profile": "الملف الشخصي",
+  "settings": "الإعدادات",
+
+  "continueText": "متابعة",
+  "getStarted": "ابدأ الآن",
+  "next": "التالي",
+  "skip": "تخطي",
+  "back": "رجوع",
+  "save": "حفظ",
+  "cancel": "إلغاء",
+  "confirm": "تأكيد",
+  "delete": "حذف",
+  "edit": "تعديل",
+  "done": "تم",
+  "retry": "إعادة المحاولة",
+  "search": "بحث",
+  "loading": "جارٍ التحميل...",
+  "success": "تم بنجاح",
+
+  "login": "تسجيل الدخول",
+  "register": "إنشاء حساب",
+  "logout": "تسجيل الخروج",
+  "email": "البريد الإلكتروني",
+  "password": "كلمة المرور",
+  "confirmPassword": "تأكيد كلمة المرور",
+  "forgotPassword": "نسيت كلمة المرور؟",
+  "fullName": "الاسم بالكامل",
+  "verificationCode": "رمز التحقق",
+
+  "startFocus": "ابدأ جلسة تركيز",
+  "pause": "إيقاف مؤقت",
+  "resume": "استئناف",
+  "stop": "إيقاف",
+
+  "today": "اليوم",
+  "thisWeek": "هذا الأسبوع",
+  "dailyTarget": "الهدف اليومي",
+  "trackedTime": "الوقت المسجل",
+
+  "noInternet": "لا يوجد اتصال بالإنترنت",
+  "somethingWentWrong": "حدث خطأ ما",
+  "noData": "لا توجد بيانات متاحة",
+
+  "language": "اللغة",
+  "theme": "المظهر",
+  "darkMode": "الوضع الداكن",
+  "lightMode": "الوضع الفاتح",
+  "systemMode": "إعدادات النظام"
+}
