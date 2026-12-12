@@ -37,4 +37,32 @@ abstract final class ApiConstants {
 
   static const int internalServerError = 500;
   static const int serviceUnavailable = 503;
+
+  // Authentication
+  static const String register = '/auth/register';
+  static const String login = '/auth/login';
+  static const String refresh = '/auth/refresh';
+  static const String currentUser = '/auth/me';
+  static const String logout = '/auth/logout';
+
+  // Email Verification
+  static const String requestEmailVerification = '/auth/email/request';
+
+  static const String verifyEmail = '/auth/email/verify';
+
+  // Password Management
+  static const String forgotPassword = '/auth/password/forgot';
+
+  static const String resetPassword = '/auth/password/reset';
+
+  static const String changePassword = '/auth/password/change';
+
+  // Account Management
+  static const String logoutAll = '/auth/logout-all';
+
+  static const String deactivateAccount = '/auth/account/deactivate';
+
+  static const String deleteAccount = '/auth/account/delete';
+  // Users
+  static const String userProfile = '/users/profile';
 }

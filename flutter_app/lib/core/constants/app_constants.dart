@@ -3,10 +3,10 @@ abstract final class AppConstants {
   static const int defaultPageSize = 20;
   static const int maxPageSize = 100;
 
-  // Authentication
-  static const int minPasswordLength = 8;
+  /// Authentication
+  static const int minPasswordLength = 15;
+  static const int maxPasswordLength = 128;
   static const int otpLength = 6;
-
   // Validation
   static const int maxNameLength = 100;
   static const int maxTitleLength = 200;

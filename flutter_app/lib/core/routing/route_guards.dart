@@ -15,8 +15,13 @@ class RouteGuards extends ChangeNotifier {
 
   bool get isAuthenticated => _authStatus == AuthStatus.authenticated;
 
+  bool get isOnboardingCompleted => _onboardingCompleted;
+
+  bool get isInitialSetupCompleted => _initialSetupCompleted;
+
   void initialize({required bool onboardingCompleted}) {
     _onboardingCompleted = onboardingCompleted;
+    _initialSetupCompleted = false;
     _authStatus = AuthStatus.unknown;
 
     notifyListeners();
@@ -28,6 +33,18 @@ class RouteGuards extends ChangeNotifier {
     if (status == AuthStatus.unauthenticated) {
       _initialSetupCompleted = false;
     }
+
+    notifyListeners();
+  }
+
+  void updateSession({
+    required AuthStatus status,
+    required bool initialSetupCompleted,
+  }) {
+    _authStatus = status;
+
+    _initialSetupCompleted =
+        status == AuthStatus.authenticated && initialSetupCompleted;
 
     notifyListeners();
   }
@@ -57,27 +74,22 @@ class RouteGuards extends ChangeNotifier {
   };
 
   String? redirect(String location) {
-    // Wait for session verification.
     if (_authStatus == AuthStatus.unknown) {
       return location == AppRoutes.splash ? null : AppRoutes.splash;
     }
 
-    // First launch.
     if (!_onboardingCompleted) {
       return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
     }
 
-    // Guest user.
     if (!isAuthenticated) {
       return _authRoutes.contains(location) ? null : AppRoutes.login;
     }
 
-    // Authenticated user with incomplete setup.
     if (!_initialSetupCompleted) {
       return _setupRoutes.contains(location) ? null : AppRoutes.initialSetup;
     }
 
-    // Prevent returning to startup screens.
     if (location == AppRoutes.splash ||
         location == AppRoutes.onboarding ||
         _authRoutes.contains(location) ||
