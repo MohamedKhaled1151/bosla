@@ -31,15 +31,15 @@ class LoggingInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioException error, ErrorInterceptorHandler handler) {
-    error.requestOptions.extra.remove(_startTimeKey);
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    err.requestOptions.extra.remove(_startTimeKey);
 
     debugPrint(
       '[API ERROR] '
-      '${error.response?.statusCode ?? "No status"} '
-      '- ${error.type.name}',
+      '${err.response?.statusCode ?? "No status"} '
+      '- ${err.type.name}',
     );
 
-    handler.next(error);
+    handler.next(err);
   }
 }

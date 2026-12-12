@@ -39,7 +39,7 @@ class AppCircularProgress extends StatelessWidget {
               backgroundColor: trackColor ?? colors.surfaceContainerHighest,
             ),
           ),
-          if (child != null) child!,
+          if (child != null) ?child,
         ],
       ),
     );

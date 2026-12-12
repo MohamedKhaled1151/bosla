@@ -22,6 +22,9 @@ abstract final class AppRoutes {
   static const String analytics = '/analytics';
   static const String more = '/more';
 
+  // Categories
+  static const String categories = '/categories';
+
   // Activities
   static const String activities = '/activities';
   static const String createActivity = '/activities/create';

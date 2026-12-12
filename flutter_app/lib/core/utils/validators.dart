@@ -26,26 +26,31 @@ abstract final class Validators {
     return null;
   }
 
-  static String? password(String? value) {
+  static String? loginPassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'Password is required';
     }
 
-    if (value.length < AppConstants.minPasswordLength) {
-      return 'Password must be at least '
-          '${AppConstants.minPasswordLength} characters';
+    if (value.runes.length > AppConstants.maxPasswordLength) {
+      return 'Password is too long';
     }
 
     return null;
   }
 
-  static String? confirmPassword(String? value, String password) {
+  static String? password(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Confirm your password';
+      return 'Password is required';
     }
 
-    if (value != password) {
-      return 'Passwords do not match';
+    if (value.runes.length < AppConstants.minPasswordLength) {
+      return 'Password must be at least '
+          '${AppConstants.minPasswordLength} characters';
+    }
+
+    if (value.runes.length > AppConstants.maxPasswordLength) {
+      return 'Password must not exceed '
+          '${AppConstants.maxPasswordLength} characters';
     }
 
     return null;

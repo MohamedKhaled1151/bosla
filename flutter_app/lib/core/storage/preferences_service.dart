@@ -96,4 +96,12 @@ class PreferencesService {
   Future<bool> remove(String key) {
     return _preferences.remove(key);
   }
+
+  List<String> get onboardingGoals {
+    return getStringList(StorageKeys.onboardingGoals) ?? [];
+  }
+
+  Future<bool> saveOnboardingGoals(List<String> goals) {
+    return setStringList(StorageKeys.onboardingGoals, goals);
+  }
 }

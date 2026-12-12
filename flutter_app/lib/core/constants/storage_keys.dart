@@ -29,4 +29,5 @@ abstract final class StorageKeys {
   static const String focusDuration = 'focus_duration';
   static const String breakDuration = 'break_duration';
   static const String authTokens = 'auth_tokens';
+  static const String onboardingGoals = 'onboarding_goals';
 }
