@@ -10,18 +10,18 @@ abstract final class AppColors {
   static const Color darkBackground = Color(0xFF0D1426);
   static const Color darkSurface = Color(0xFF151F33);
   static const Color darkSurfaceElevated = Color(0xFF1E293B);
-  static const Color darkBorder = Color(0xFF243047);
+  static const Color darkBorder = Color(0xFF2A3952);
 
   // Light Theme
-  static const Color lightBackground = Color(0xFFF8FAFC);
+  static const Color lightBackground = Color(0xFFF5F7FC);
   static const Color lightSurface = Color(0xFFFFFFFF);
   static const Color lightSurfaceElevated = Color(0xFFF1F5F9);
   static const Color lightBorder = Color(0xFFE2E8F0);
 
   // Dark Typography
   static const Color darkTextPrimary = Color(0xFFF8FAFC);
-  static const Color darkTextSecondary = Color(0xFF94A3B8);
-  static const Color darkTextMuted = Color(0xFF64748B);
+  static const Color darkTextSecondary = Color(0xFFA5B4CC);
+  static const Color darkTextMuted = Color(0xFF94A3B8);
 
   // Light Typography
   static const Color lightTextPrimary = Color(0xFF0F172A);
@@ -37,6 +37,7 @@ abstract final class AppColors {
   // AI Colors
   static const Color aiPrimary = Color(0xFF8B5CF6);
   static const Color aiSecondary = Color(0xFF6366F1);
+  static const Color aiLight = Color(0xFFA78BFA);
 
   // Activity Colors
   static const Color study = Color(0xFF3B82F6);

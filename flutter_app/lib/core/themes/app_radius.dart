@@ -10,17 +10,17 @@ abstract final class AppRadius {
   static const double large = 32;
   static const double full = 999;
 
-  static final BorderRadius buttonRadius = BorderRadius.circular(md);
+  static final BorderRadius buttonRadius = BorderRadius.circular(lg);
 
-  static final BorderRadius inputRadius = BorderRadius.circular(md);
+  static final BorderRadius inputRadius = BorderRadius.circular(lg);
 
-  static final BorderRadius cardRadius = BorderRadius.circular(lg);
+  static final BorderRadius cardRadius = BorderRadius.circular(xl);
 
   static final BorderRadius dialogRadius = BorderRadius.circular(xxl);
 
   static final BorderRadius chipRadius = BorderRadius.circular(full);
 
   static const BorderRadius bottomSheetRadius = BorderRadius.vertical(
-    top: Radius.circular(xxl),
+    top: Radius.circular(large),
   );
 }

@@ -1,3 +1,4 @@
+import 'studio_module.dart';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,6 +74,8 @@ import '../../features/analytics/logic/analytics_cubit.dart';
 import '../../features/ai/logic/ai_insights_cubit.dart';
 
 Future<void> registerCoreDependencies(GetIt getIt) async {
+  registerStudioDependencies(getIt);
+
   // Shared Preferences
 
   final preferences = await SharedPreferences.getInstance();
@@ -158,11 +161,7 @@ Future<void> registerCoreDependencies(GetIt getIt) async {
   // Splash Cubit
 
   getIt.registerFactory<SplashCubit>(
-    () => SplashCubit(
-      getIt<PreferencesService>(),
-      getIt<RouteGuards>(),
-      getIt<AuthSessionService>(),
-    ),
+    () => SplashCubit(getIt<AuthSessionService>()),
   );
 
   // Onboarding Cubit

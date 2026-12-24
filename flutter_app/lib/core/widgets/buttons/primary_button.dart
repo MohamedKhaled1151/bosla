@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../animations/app_motion.dart';
 import '../../constants/app_sizes.dart';
 
 class PrimaryButton extends StatelessWidget {
@@ -22,36 +24,53 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final enabled = !isLoading && onPressed != null;
 
-    return SizedBox(
-      width: width,
-      height: height,
-      child: ElevatedButton(
-        onPressed: isLoading ? null : onPressed,
-        style: isLoading
-            ? ElevatedButton.styleFrom(
-                disabledBackgroundColor: colors.primary,
-                disabledForegroundColor: colors.onPrimary,
-              )
-            : null,
-        child: isLoading
-            ? SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: colors.onPrimary,
-                  semanticsLabel: 'Loading',
-                ),
-              )
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
-                  Flexible(child: Text(text, textAlign: TextAlign.center)),
-                ],
-              ),
+    return AnimatedPress(
+      enabled: enabled,
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: ElevatedButton(
+          onPressed: enabled
+              ? () {
+                  AppMotion.tap();
+                  onPressed?.call();
+                }
+              : null,
+          style: isLoading
+              ? ElevatedButton.styleFrom(
+                  disabledBackgroundColor: colors.primary,
+                  disabledForegroundColor: colors.onPrimary,
+                )
+              : null,
+          child: AnimatedSwitcher(
+            duration: AppMotion.duration(context),
+            child: isLoading
+                ? SizedBox(
+                    key: const ValueKey('loading'),
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: colors.onPrimary,
+                      semanticsLabel: text,
+                    ),
+                  )
+                : Row(
+                    key: const ValueKey('content'),
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (icon != null) ...[
+                        Icon(icon),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(child: Text(text, textAlign: TextAlign.center)),
+                    ],
+                  ),
+          ),
+        ),
       ),
     );
   }

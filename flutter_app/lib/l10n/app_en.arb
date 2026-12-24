@@ -1,69 +1,226 @@
 {
-  "@@locale": "en",
-
-  "appName": "Bosla",
-  "appTagline": "Plan Around Reality",
-
-  "home": "Home",
-  "planner": "Planner",
-  "tasks": "Tasks",
-  "insights": "Insights",
-  "more": "More",
-
-  "activities": "Activities",
-  "goals": "Goals",
-  "focus": "Focus",
-  "sessions": "Sessions",
-  "analytics": "Analytics",
-  "calendar": "Calendar",
-  "notifications": "Notifications",
-
-  "profile": "Profile",
-  "settings": "Settings",
-
-  "continueText": "Continue",
-  "getStarted": "Get Started",
-  "next": "Next",
-  "skip": "Skip",
-  "back": "Back",
-  "save": "Save",
-  "cancel": "Cancel",
-  "confirm": "Confirm",
-  "delete": "Delete",
-  "edit": "Edit",
-  "done": "Done",
-  "retry": "Try Again",
-  "search": "Search",
-  "loading": "Loading...",
-  "success": "Success",
-
-  "login": "Sign In",
-  "register": "Create Account",
-  "logout": "Sign Out",
-  "email": "Email Address",
-  "password": "Password",
-  "confirmPassword": "Confirm Password",
-  "forgotPassword": "Forgot Password?",
-  "fullName": "Full Name",
-  "verificationCode": "Verification Code",
-
-  "startFocus": "Start Focus Session",
-  "pause": "Pause",
-  "resume": "Resume",
-  "stop": "Stop",
-
-  "today": "Today",
-  "thisWeek": "This Week",
-  "dailyTarget": "Daily Target",
-  "trackedTime": "Tracked Time",
-
-  "noInternet": "No Internet Connection",
-  "somethingWentWrong": "Something went wrong",
-  "noData": "No data available",
-
-  "language": "Language",
-  "theme": "Theme",
-  "darkMode": "Dark Mode",
-  "lightMode": "Light Mode",
-  "systemMode": "System Default"
+    "@@locale":  "en",
+    "appName":  "Bosla",
+    "appTagline":  "Plan Around Reality",
+    "home":  "Home",
+    "planner":  "Planner",
+    "tasks":  "Tasks",
+    "insights":  "Insights",
+    "more":  "More",
+    "activities":  "Activities",
+    "goals":  "Goals",
+    "focus":  "Focus",
+    "sessions":  "Sessions",
+    "analytics":  "Analytics",
+    "calendar":  "Calendar",
+    "notifications":  "Notifications",
+    "profile":  "Profile",
+    "settings":  "Settings",
+    "continueText":  "Continue",
+    "getStarted":  "Get Started",
+    "next":  "Next",
+    "skip":  "Skip",
+    "back":  "Back",
+    "save":  "Save",
+    "cancel":  "Cancel",
+    "confirm":  "Confirm",
+    "delete":  "Delete",
+    "edit":  "Edit",
+    "done":  "Done",
+    "retry":  "Try Again",
+    "search":  "Search",
+    "loading":  "Loading...",
+    "success":  "Success",
+    "login":  "Sign In",
+    "register":  "Create Account",
+    "logout":  "Sign Out",
+    "email":  "Email Address",
+    "password":  "Password",
+    "confirmPassword":  "Confirm Password",
+    "forgotPassword":  "Forgot Password?",
+    "fullName":  "Full Name",
+    "verificationCode":  "Verification Code",
+    "startFocus":  "Start Focus Session",
+    "pause":  "Pause",
+    "resume":  "Resume",
+    "stop":  "Stop",
+    "today":  "Today",
+    "thisWeek":  "This Week",
+    "dailyTarget":  "Daily Target",
+    "trackedTime":  "Tracked Time",
+    "noInternet":  "No Internet Connection",
+    "somethingWentWrong":  "Something went wrong",
+    "noData":  "No data available",
+    "language":  "Language",
+    "theme":  "Theme",
+    "darkMode":  "Dark Mode",
+    "lightMode":  "Light Mode",
+    "systemMode":  "System Default",
+    "analyticsSubtitle":  "Understand where your time goes.",
+    "lastSevenDays":  "Last 7 days",
+    "dailyAverage":  "Daily average",
+    "weeklyActivity":  "Weekly activity",
+    "achievements":  "Your achievements",
+    "tasksCompleted":  "Tasks completed",
+    "goalsCompleted":  "Goals completed",
+    "topActivity":  "Top activity",
+    "timeDistribution":  "Time distribution",
+    "aiInsightsTitle":  "AI Insights",
+    "aiInsightsDescription":  "Discover patterns and improve your planning.",
+    "exploreAiInsights":  "Explore AI Insights",
+    "completedSessionDetails":  "Completed sessions, excluding pauses.",
+    "dailyCapacityTitle":  "Daily Capacity",
+    "capacityTarget":  "of {value} daily target",
+    "@capacityTarget":  {
+                            "placeholders":  {
+                                                 "value":  {
+                                                               "type":  "String"
+                                                           }
+                                             }
+                        },
+    "noCapacityTarget":  "No daily target configured",
+    "capacityUsed":  "{value} used",
+    "@capacityUsed":  {
+                          "placeholders":  {
+                                               "value":  {
+                                                             "type":  "String"
+                                                         }
+                                           }
+                      },
+    "capacityRemaining":  "{value} remaining",
+    "@capacityRemaining":  {
+                               "placeholders":  {
+                                                    "value":  {
+                                                                  "type":  "String"
+                                                              }
+                                                }
+                           },
+    "capacityExceeded":  "{value} above target",
+    "@capacityExceeded":  {
+                              "placeholders":  {
+                                                   "value":  {
+                                                                 "type":  "String"
+                                                             }
+                                               }
+                          },
+    "configureCapacity":  "Set your daily target in Planning Preferences.",
+    "plannedActualTitle":  "Planned vs Actual",
+    "activatePlanComparison":  "Activate a plan for the selected period to compare your time.",
+    "selectedPlanLabel":  "Selected plan",
+    "plannedTimeLabel":  "Planned time",
+    "actualTimeLabel":  "Actual tracked time",
+    "noTimeDifference":  "No time difference",
+    "moreThanPlanned":  "{value} more than planned",
+    "@moreThanPlanned":  {
+                             "placeholders":  {
+                                                  "value":  {
+                                                                "type":  "String"
+                                                            }
+                                              }
+                         },
+    "lessThanPlanned":  "{value} less than planned",
+    "@lessThanPlanned":  {
+                             "placeholders":  {
+                                                  "value":  {
+                                                                "type":  "String"
+                                                            }
+                                              }
+                         },
+    "noScheduledWork":  "No scheduled work time.",
+    "percentageOfPlan":  "{value} of planned duration",
+    "@percentageOfPlan":  {
+                              "placeholders":  {
+                                                   "value":  {
+                                                                 "type":  "String"
+                                                             }
+                                               }
+                          },
+    "planningComparisonNote":  "Compares scheduled work with tracked sessions during matching dates.",
+    "planningLoadError":  "Unable to load planning data.",
+    "capacityLoadError":  "Unable to load daily capacity.",
+    "totalTrackedTime":  "Total tracked time",
+    "completeSessionHint":  "Complete a session to see your time here.",
+    "shareReport":  "Share productivity report",
+    "shareReportError":  "Unable to open the sharing menu.",
+    "productivityReport":  "Productivity Report",
+    "completedSessionsLabel":  "Completed sessions",
+    "durationHours":  "{value}h",
+    "@durationHours":  {
+                           "placeholders":  {
+                                                "value":  {
+                                                              "type":  "String"
+                                                          }
+                                            }
+                       },
+    "durationMinutes":  "{value}m",
+    "@durationMinutes":  {
+                             "placeholders":  {
+                                                  "value":  {
+                                                                "type":  "String"
+                                                            }
+                                              }
+                         },
+    "durationSeconds":  "{value}s",
+    "@durationSeconds":  {
+                             "placeholders":  {
+                                                  "value":  {
+                                                                "type":  "String"
+                                                            }
+                                              }
+                         },
+    "metricPercent":  "{value}%",
+    "@metricPercent":  {
+                           "placeholders":  {
+                                                "value":  {
+                                                              "type":  "String"
+                                                          }
+                                            }
+                       },
+    "studioTitle":  "Bosla Studio",
+    "studioWorkspace":  "Your workspace",
+    "studioSubtitle":  "Manage projects, clients and billable time.",
+    "studioProjects":  "Projects",
+    "studioNewProject":  "New project",
+    "studioEditProject":  "Edit project",
+    "studioProjectDetails":  "Project details",
+    "studioProjectName":  "Project name",
+    "studioClientName":  "Client name",
+    "studioLinkedActivity":  "Linked activity",
+    "studioActivityHint":  "All completed sessions for this activity are included.",
+    "studioHourly":  "Hourly",
+    "studioFixed":  "Fixed price",
+    "studioHourlyRate":  "Hourly rate",
+    "studioFixedPrice":  "Project price",
+    "studioBilling":  "Billing method",
+    "studioCurrency":  "Currency",
+    "studioTrackedTime":  "Tracked work time",
+    "studioProjectValue":  "Project value",
+    "studioReceived":  "Received",
+    "studioRemaining":  "Outstanding",
+    "studioFinancialOverview":  "Financial overview",
+    "studioEffectiveRate":  "Effective hourly rate",
+    "studioUpdatePayment":  "Update payment",
+    "studioPaymentHint":  "Enter the total amount received from the client so far.",
+    "studioActive":  "Active",
+    "studioArchived":  "Archived",
+    "studioArchive":  "Archive project",
+    "studioRestore":  "Restore project",
+    "studioArchiveHint":  "Archiving does not stop time tracking.",
+    "studioStartWork":  "Start working",
+    "studioRequired":  "This field is required.",
+    "studioInvalidAmount":  "Enter a valid amount.",
+    "studioActivityConflict":  "This activity is already linked.",
+    "studioLockedPricing":  "Pricing and currency are fixed after creation.",
+    "studioSaveError":  "Unable to save the project.",
+    "studioLoadError":  "Unable to load projects.",
+    "studioProjectNotFound":  "Project not found.",
+    "studioNeedActivity":  "You need an available activity",
+    "studioCreateActivityHint":  "Create a dedicated activity first.",
+    "studioNoProjects":  "No projects",
+    "studioNoArchived":  "No archived projects.",
+    "studioEmptyDescription":  "Create your first project and start tracking.",
+    "studioShareReport":  "Share work report",
+    "studioReportTitle":  "Work report",
+    "studioReportFooter":  "Prepared with Bosla Studio",
+    "studioShareError":  "Unable to share the report."
 }

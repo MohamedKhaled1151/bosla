@@ -4,32 +4,67 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/data/models/planner/plan_model.dart';
 import '../../../../core/data/models/planner/plan_request.dart';
 
+import '../../../../core/themes/app_spacing.dart';
+
+import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../../core/widgets/cards/app_card.dart';
+
 import '../../logic/planner_cubit.dart';
 import '../../logic/planner_state.dart';
 
 class PlanEditorScreen extends StatefulWidget {
-  const PlanEditorScreen({super.key, this.plan});
+  const PlanEditorScreen({
+    super.key,
+    this.plan,
+  });
 
   final PlanModel? plan;
 
   @override
-  State<PlanEditorScreen> createState() => _PlanEditorScreenState();
+  State<PlanEditorScreen> createState() =>
+      _PlanEditorScreenState();
 }
 
-class _PlanEditorScreenState extends State<PlanEditorScreen> {
+class _PlanEditorScreenState
+    extends State<PlanEditorScreen> {
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _title;
+
   late final TextEditingController _description;
 
   late String _planType;
+
   late String _timezone;
+
   late DateTime _startDate;
 
-  DateTime get _endDate {
-    final days = _planType == 'weekly' ? 6 : 0;
+  DateTime? _customEnd;
 
-    return DateTime(_startDate.year, _startDate.month, _startDate.day + days);
+  bool get _editing => widget.plan != null;
+
+  DateTime get _endDate {
+    if (_editing) {
+      return widget.plan!.endDate;
+    }
+
+    return switch (_planType) {
+      'weekly' => DateTime(
+        _startDate.year,
+        _startDate.month,
+        _startDate.day + 6,
+      ),
+
+      'monthly' => DateTime(
+        _startDate.year,
+        _startDate.month + 1,
+        0,
+      ),
+
+      'custom' => _customEnd ?? _startDate,
+
+      _ => _startDate,
+    };
   }
 
   @override
@@ -38,15 +73,32 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
     final state = context.read<PlannerCubit>().state;
 
-    _title = TextEditingController(text: widget.plan?.title ?? '');
+    _title = TextEditingController(
+      text: widget.plan?.title ?? '',
+    );
 
-    _description = TextEditingController(text: widget.plan?.description ?? '');
+    _description = TextEditingController(
+      text: widget.plan?.description ?? '',
+    );
 
-    _planType = widget.plan?.planType ?? state.viewMode;
+    _planType =
+        widget.plan?.planType ?? state.viewMode;
 
-    _timezone = widget.plan?.timezone ?? 'Africa/Cairo';
+    _timezone =
+        widget.plan?.timezone ?? 'Africa/Cairo';
 
-    _startDate = widget.plan?.startDate ?? state.selectedDate;
+    _startDate = DateUtils.dateOnly(
+      widget.plan?.startDate ?? state.selectedDate,
+    );
+
+    _customEnd = widget.plan?.endDate;
+
+    if (!_editing && _planType == 'monthly') {
+      _startDate = DateTime(
+        _startDate.year,
+        _startDate.month,
+      );
+    }
   }
 
   @override
@@ -57,18 +109,45 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
+  Future<void> _pickStart() async {
     final date = await showDatePicker(
       context: context,
+
       initialDate: _startDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
+
+      firstDate: DateTime(1900),
+
+      lastDate: DateTime(2100, 12, 31),
     );
 
     if (!mounted || date == null) return;
 
     setState(() {
-      _startDate = date;
+      _startDate = _planType == 'monthly'
+          ? DateTime(date.year, date.month)
+          : date;
+
+      if (_customEnd?.isBefore(_startDate) ?? false) {
+        _customEnd = null;
+      }
+    });
+  }
+
+  Future<void> _pickEnd() async {
+    final date = await showDatePicker(
+      context: context,
+
+      initialDate: _endDate,
+
+      firstDate: _startDate,
+
+      lastDate: DateTime(2100, 12, 31),
+    );
+
+    if (!mounted || date == null) return;
+
+    setState(() {
+      _customEnd = date;
     });
   }
 
@@ -81,13 +160,18 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
       id: widget.plan?.id,
 
       request: PlanRequest(
-        title: _title.text,
+        title: _title.text.trim(),
+
         description: _description.text.trim().isEmpty
             ? null
             : _description.text.trim(),
+
         planType: _planType,
+
         startDate: _startDate,
-        endDate: widget.plan?.endDate ?? _endDate,
+
+        endDate: _endDate,
+
         timezone: _timezone,
       ),
     );
@@ -99,173 +183,285 @@ class _PlanEditorScreenState extends State<PlanEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ar =
+        Localizations.localeOf(context).languageCode == 'ar';
 
     final localizations = MaterialLocalizations.of(context);
 
+    final theme = Theme.of(context);
+
     return BlocBuilder<PlannerCubit, PlannerState>(
       builder: (context, state) {
-        return PopScope(
-          canPop: !state.isBusy,
+        final busy = state.isBusy;
 
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(widget.plan == null ? 'Create Plan' : 'Edit Plan'),
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(
+              _editing
+                  ? (ar ? 'تعديل الخطة' : 'Edit plan')
+                  : (ar ? 'خطة جديدة' : 'New plan'),
             ),
+          ),
 
-            body: SafeArea(
-              child: Form(
-                key: _formKey,
+          body: SafeArea(
+            child: Form(
+              key: _formKey,
 
-                child: ListView(
-                  padding: const EdgeInsets.all(24),
+              child: ListView(
+                padding: AppSpacing.screenPadding,
 
-                  children: [
-                    Text(
-                      'Plan with purpose.',
-                      style: theme.textTheme.headlineMedium,
+                children: [
+                  TextFormField(
+                    controller: _title,
+
+                    enabled: !busy,
+
+                    maxLength: 200,
+
+                    decoration: InputDecoration(
+                      labelText: ar
+                          ? 'اسم الخطة'
+                          : 'Plan name',
+
+                      prefixIcon: const Icon(
+                        Icons.event_note_rounded,
+                      ),
                     ),
 
-                    const SizedBox(height: 24),
+                    validator: (value) {
+                      if (value == null ||
+                          value.trim().isEmpty) {
+                        return ar
+                            ? 'اكتب اسم الخطة'
+                            : 'Enter a plan name';
+                      }
 
-                    TextFormField(
-                      controller: _title,
-                      maxLength: 200,
-                      enabled: !state.isBusy,
+                      return null;
+                    },
+                  ),
 
-                      decoration: const InputDecoration(
-                        labelText: 'Plan title',
-                        hintText: 'My productive week',
-                      ),
+                  AppSpacing.vertical16,
 
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Enter a plan title';
+                  Text(
+                    ar ? 'نوع الخطة' : 'Plan type',
+
+                    style: theme.textTheme.titleMedium,
+                  ),
+
+                  AppSpacing.vertical12,
+
+                  PlanPeriodPicker(
+                    value: _planType,
+
+                    onChanged: busy || _editing
+                        ? null
+                        : (value) {
+                      setState(() {
+                        _planType = value;
+
+                        if (value == 'monthly') {
+                          _startDate = DateTime(
+                            _startDate.year,
+                            _startDate.month,
+                          );
                         }
+                      });
+                    },
+                  ),
 
-                        return null;
-                      },
-                    ),
+                  AppSpacing.vertical24,
 
-                    const SizedBox(height: 16),
+                  AppCard(
+                    child: Column(
+                      children: [
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
 
-                    TextFormField(
-                      controller: _description,
-                      maxLines: 3,
-                      enabled: !state.isBusy,
-
-                      decoration: const InputDecoration(
-                        labelText: 'Description (optional)',
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    if (widget.plan == null)
-                      SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(value: 'daily', label: Text('Daily')),
-                          ButtonSegment(value: 'weekly', label: Text('Weekly')),
-                        ],
-
-                        selected: {_planType},
-
-                        onSelectionChanged: state.isBusy
-                            ? null
-                            : (values) {
-                                setState(() {
-                                  _planType = values.first;
-                                });
-                              },
-                      ),
-
-                    const SizedBox(height: 24),
-
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.calendar_today_outlined),
-
-                        title: const Text('Start date'),
-
-                        subtitle: Text(
-                          localizations.formatMediumDate(_startDate),
-                        ),
-
-                        onTap: state.isBusy || widget.plan != null
-                            ? null
-                            : _pickDate,
-                      ),
-                    ),
-
-                    Card(
-                      child: ListTile(
-                        title: const Text('End date'),
-
-                        subtitle: Text(
-                          localizations.formatMediumDate(
-                            widget.plan?.endDate ?? _endDate,
+                          leading: const Icon(
+                            Icons.calendar_today_outlined,
                           ),
+
+                          title: Text(
+                            ar ? 'تاريخ البداية' : 'Start date',
+                          ),
+
+                          subtitle: Text(
+                            localizations.formatMediumDate(
+                              _startDate,
+                            ),
+                          ),
+
+                          onTap: busy || _editing
+                              ? null
+                              : _pickStart,
                         ),
-                      ),
+
+                        const Divider(),
+
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+
+                          leading: const Icon(
+                            Icons.event_available_outlined,
+                          ),
+
+                          title: Text(
+                            ar ? 'تاريخ النهاية' : 'End date',
+                          ),
+
+                          subtitle: Text(
+                            localizations.formatMediumDate(
+                              _endDate,
+                            ),
+                          ),
+
+                          trailing: _planType == 'custom' &&
+                              !_editing
+                              ? const Icon(
+                            Icons.edit_calendar_outlined,
+                          )
+                              : null,
+
+                          onTap: busy ||
+                              _editing ||
+                              _planType != 'custom'
+                              ? null
+                              : _pickEnd,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  AppSpacing.vertical16,
+
+                  TextFormField(
+                    controller: _description,
+
+                    enabled: !busy,
+
+                    maxLines: 3,
+
+                    decoration: InputDecoration(
+                      labelText: ar
+                          ? 'الوصف (اختياري)'
+                          : 'Description (optional)',
+                    ),
+                  ),
+
+                  AppSpacing.vertical16,
+
+                  DropdownButtonFormField<String>(
+                    initialValue: _timezone,
+
+                    isExpanded: true,
+
+                    decoration: InputDecoration(
+                      labelText: ar
+                          ? 'المنطقة الزمنية'
+                          : 'Timezone',
                     ),
 
-                    const SizedBox(height: 20),
+                    items: {
+                      _timezone,
+                      'Africa/Cairo',
+                      'Asia/Riyadh',
+                      'Asia/Dubai',
+                      'Europe/London',
+                      'America/New_York',
+                      'UTC',
+                    }.map(
+                          (zone) {
+                        return DropdownMenuItem(
+                          value: zone,
+                          child: Text(zone),
+                        );
+                      },
+                    ).toList(),
 
-                    DropdownButtonFormField<String>(
-                      initialValue: _timezone,
+                    onChanged: busy || _editing
+                        ? null
+                        : (value) {
+                      if (value == null) return;
 
-                      decoration: const InputDecoration(labelText: 'Timezone'),
+                      setState(() {
+                        _timezone = value;
+                      });
+                    },
+                  ),
 
-                      items:
-                          {
-                            _timezone,
-                            'Africa/Cairo',
-                            'Asia/Riyadh',
-                            'Asia/Dubai',
-                            'Europe/London',
-                            'America/New_York',
-                            'UTC',
-                          }.map((zone) {
-                            return DropdownMenuItem(
-                              value: zone,
-                              child: Text(zone),
-                            );
-                          }).toList(),
+                  if (state.errorMessage != null) ...[
+                    AppSpacing.vertical16,
 
-                      onChanged: state.isBusy || widget.plan != null
-                          ? null
-                          : (value) {
-                              if (value != null) {
-                                setState(() {
-                                  _timezone = value;
-                                });
-                              }
-                            },
-                    ),
+                    Text(
+                      state.errorMessage!,
 
-                    if (state.errorMessage != null) ...[
-                      const SizedBox(height: 16),
-
-                      Text(
-                        state.errorMessage!,
-                        style: TextStyle(color: theme.colorScheme.error),
+                      style: TextStyle(
+                        color: theme.colorScheme.error,
                       ),
-                    ],
-
-                    const SizedBox(height: 32),
-
-                    FilledButton(
-                      onPressed: state.isBusy || !state.isReady ? null : _save,
-
-                      child: Text(state.isSaving ? 'Saving...' : 'Save Plan'),
                     ),
                   ],
-                ),
+
+                  AppSpacing.vertical24,
+
+                  PrimaryButton(
+                    text: ar ? 'حفظ الخطة' : 'Save plan',
+
+                    icon: Icons.check_rounded,
+
+                    isLoading: state.isSaving,
+
+                    onPressed: busy ? null : _save,
+                  ),
+
+                  AppSpacing.vertical24,
+                ],
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class PlanPeriodPicker extends StatelessWidget {
+  const PlanPeriodPicker({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String value;
+
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ar =
+        Localizations.localeOf(context).languageCode == 'ar';
+
+    final periods = {
+      'daily': ar ? 'يومي' : 'Daily',
+      'weekly': ar ? 'أسبوعي' : 'Weekly',
+      'monthly': ar ? 'شهري' : 'Monthly',
+      'custom': ar ? 'مخصص' : 'Custom',
+    };
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+
+      children: periods.entries.map((entry) {
+        return ChoiceChip(
+          label: Text(entry.value),
+
+          selected: value == entry.key,
+
+          onSelected: onChanged == null
+              ? null
+              : (_) => onChanged!(entry.key),
+        );
+      }).toList(),
     );
   }
 }

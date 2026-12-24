@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../animations/app_motion.dart';
 import '../../constants/app_sizes.dart';
 
 class SecondaryButton extends StatelessWidget {
@@ -19,18 +21,26 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      height: height,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
-            Flexible(child: Text(text, textAlign: TextAlign.center)),
-          ],
+    return AnimatedPress(
+      enabled: onPressed != null,
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: OutlinedButton(
+          onPressed: onPressed == null
+              ? null
+              : () {
+                  AppMotion.tap();
+                  onPressed?.call();
+                },
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[Icon(icon), const SizedBox(width: 8)],
+              Flexible(child: Text(text, textAlign: TextAlign.center)),
+            ],
+          ),
         ),
       ),
     );

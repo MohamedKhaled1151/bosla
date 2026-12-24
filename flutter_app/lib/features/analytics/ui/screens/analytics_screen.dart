@@ -2,187 +2,438 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/app_durations.dart';
 import '../../../../core/routing/app_routes.dart';
-
-import '../../../../core/themes/app_colors.dart';
 import '../../../../core/themes/app_spacing.dart';
-
 import '../../../../core/utils/extensions/context_extensions.dart';
+import '../../../../core/utils/localized_time_formatter.dart';
 
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/cards/app_card.dart';
 import '../../../../core/widgets/cards/metric_card.dart';
 import '../../../../core/widgets/indicators/linear_progress.dart';
 import '../../../../core/widgets/layout/app_header.dart';
+import '../../../../core/widgets/layout/auto_refresh_on_visible.dart';
 import '../../../../core/widgets/layout/section_header.dart';
 import '../../../../core/widgets/states/loading_state_widget.dart';
 import '../../../../core/widgets/states/error_state_widget.dart';
 
 import '../../logic/analytics_cubit.dart';
 
+import '../widgets/weekly_activity_chart.dart';
+import '../widgets/planning_metrics_cards.dart';
+import '../widgets/analytics_share_button.dart';
+
 class AnalyticsScreen extends StatelessWidget {
   const AnalyticsScreen({super.key});
-
-  String _duration(int seconds) {
-    final minutes = seconds ~/ 60;
-
-    return '${minutes ~/ 60}h ${minutes % 60}m';
-  }
 
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<AnalyticsCubit>();
 
-    return SafeArea(
-      child: BlocBuilder<AnalyticsCubit, AnalyticsState>(
-        builder: (context, state) {
-          if (state.isLoading) {
-            return const LoadingStateWidget();
-          }
+    final colors = context.colorScheme;
 
-          if (state.error != null) {
-            return ErrorStateWidget(message: state.error!, onRetry: cubit.load);
-          }
+    final l10n = context.l10n;
 
-          final entries = state.activityBreakdown.entries.toList()
-            ..sort((a, b) => b.value.compareTo(a.value));
+    return AutoRefreshOnVisible(
+      onRefresh: cubit.load,
 
-          return RefreshIndicator(
-            onRefresh: cubit.load,
+      child: SafeArea(
+        child: BlocBuilder<AnalyticsCubit, AnalyticsState>(
+          builder: (context, state) {
+            if (state.isLoading) {
+              return const LoadingStateWidget();
+            }
 
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
+            if (state.error != null) {
+              return ErrorStateWidget(
+                message: l10n.somethingWentWrong,
+                onRetry: cubit.load,
+              );
+            }
 
-              padding: AppSpacing.screenPadding,
+            final entries = state.activityBreakdown.entries.toList()
+              ..sort((a, b) => b.value.compareTo(a.value));
 
-              children: [
-                AppHeader(
-                  title: context.l10n.analytics,
-                  subtitle: 'Understand your time.',
-                ),
+            return RefreshIndicator(
+              onRefresh: cubit.load,
 
-                AppSpacing.vertical24,
+              child: ListView(
+                padding: AppSpacing.screenPadding,
 
-                SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment(
-                      value: 'today',
-                      label: Text(context.l10n.today),
+                physics: const AlwaysScrollableScrollPhysics(),
+
+                children: [
+                  AppHeader(
+                    title: l10n.analytics,
+
+                    subtitle: l10n.analyticsSubtitle,
+
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+
+                      children: [
+                        AnalyticsShareButton(analytics: state),
+
+                        IconButton(
+                          tooltip: l10n.retry,
+
+                          onPressed: cubit.load,
+
+                          icon: const Icon(Icons.refresh_rounded),
+                        ),
+                      ],
                     ),
+                  ),
 
-                    const ButtonSegment(
-                      value: 'weekly',
-                      label: Text('Last 7 days'),
-                    ),
-                  ],
+                  AppSpacing.vertical24,
 
-                  selected: {state.period},
+                  SegmentedButton<String>(
+                    segments: [
+                      ButtonSegment(value: 'today', label: Text(l10n.today)),
 
-                  onSelectionChanged: (values) {
-                    cubit.setPeriod(values.first);
-                  },
-                ),
+                      ButtonSegment(
+                        value: 'weekly',
 
-                AppSpacing.vertical24,
-
-                MetricCard(
-                  title: context.l10n.trackedTime,
-                  value: _duration(state.trackedSeconds),
-                  icon: Icons.timer_outlined,
-                  subtitle: 'Completed sessions, excluding pauses',
-                ),
-
-                AppSpacing.vertical16,
-
-                MetricCard(
-                  title: context.l10n.sessions,
-                  value: '${state.visibleSessions.length}',
-                  icon: Icons.track_changes,
-                  iconColor: AppColors.success,
-                ),
-
-                AppSpacing.vertical24,
-
-                const SectionHeader(title: 'Overall Progress'),
-
-                AppSpacing.vertical16,
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: MetricCard(
-                        title: 'Tasks completed',
-                        value: '${state.completedTasks}',
-                        icon: Icons.task_alt,
+                        label: Text(l10n.lastSevenDays),
                       ),
+                    ],
+
+                    selected: {state.period},
+
+                    onSelectionChanged: (values) {
+                      cubit.setPeriod(values.first);
+                    },
+                  ),
+
+                  AppSpacing.vertical24,
+
+                  AppCard(
+                    backgroundColor: colors.primaryContainer,
+
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+
+                      children: [
+                        Icon(
+                          Icons.timer_outlined,
+
+                          color: colors.onPrimaryContainer,
+
+                          size: 32,
+                        ),
+
+                        AppSpacing.vertical16,
+
+                        Text(
+                          l10n.trackedTime,
+
+                          style: context.textTheme.titleMedium?.copyWith(
+                            color: colors.onPrimaryContainer,
+                          ),
+                        ),
+
+                        AppSpacing.vertical8,
+
+                        AnimatedSwitcher(
+                          duration: AppDurations.normal,
+
+                          child: Text(
+                            LocalizedTimeFormatter.duration(
+                              context,
+                              state.trackedSeconds,
+                            ),
+
+                            key: ValueKey(state.trackedSeconds),
+
+                            style: context.textTheme.displaySmall?.copyWith(
+                              color: colors.onPrimaryContainer,
+
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+
+                        AppSpacing.vertical12,
+
+                        Text(
+                          l10n.completedSessionDetails,
+
+                          style: context.textTheme.bodySmall?.copyWith(
+                            color: colors.onPrimaryContainer,
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
 
-                    AppSpacing.horizontal12,
+                  AppSpacing.vertical16,
 
-                    Expanded(
-                      child: MetricCard(
-                        title: 'Goals completed',
-                        value: '${state.completedGoals}',
-                        icon: Icons.flag_outlined,
-                        iconColor: AppColors.aiPrimary,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: MetricCard(
+                          title: l10n.sessions,
+
+                          value: LocalizedTimeFormatter.number(
+                            context,
+                            state.visibleSessions.length,
+                          ),
+
+                          icon: Icons.track_changes_rounded,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
 
-                AppSpacing.vertical24,
+                      AppSpacing.horizontal12,
 
-                const SectionHeader(title: 'Time Distribution'),
+                      Expanded(
+                        child: MetricCard(
+                          title: l10n.dailyAverage,
 
-                AppSpacing.vertical16,
+                          value: LocalizedTimeFormatter.duration(
+                            context,
+                            state.averageDailySeconds,
+                          ),
 
-                AppCard(
-                  child: entries.isEmpty
-                      ? Text(context.l10n.noData)
-                      : Column(
-                          children: entries.map((entry) {
-                            final progress = state.trackedSeconds == 0
-                                ? 0.0
-                                : entry.value / state.trackedSeconds;
+                          icon: Icons.equalizer_rounded,
 
-                            return Column(
+                          iconColor: colors.tertiary,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  AppSpacing.vertical24,
+
+                  PlanningMetricsCards(analytics: state),
+
+                  AppSpacing.vertical24,
+
+                  SectionHeader(title: l10n.weeklyActivity),
+
+                  AppSpacing.vertical12,
+
+                  WeeklyActivityChart(values: state.weeklyBreakdown),
+
+                  AppSpacing.vertical24,
+
+                  SectionHeader(title: l10n.achievements),
+
+                  AppSpacing.vertical12,
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: MetricCard(
+                          title: l10n.tasksCompleted,
+
+                          value: LocalizedTimeFormatter.number(
+                            context,
+                            state.completedTasks,
+                          ),
+
+                          icon: Icons.task_alt_rounded,
+                        ),
+                      ),
+
+                      AppSpacing.horizontal12,
+
+                      Expanded(
+                        child: MetricCard(
+                          title: l10n.goalsCompleted,
+
+                          value: LocalizedTimeFormatter.number(
+                            context,
+                            state.completedGoals,
+                          ),
+
+                          icon: Icons.flag_outlined,
+
+                          iconColor: colors.tertiary,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  AppSpacing.vertical24,
+
+                  if (state.topActivityName != null) ...[
+                    AppCard(
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: colors.primaryContainer,
+
+                            child: Icon(
+                              Icons.bolt_rounded,
+
+                              color: colors.onPrimaryContainer,
+                            ),
+                          ),
+
+                          AppSpacing.horizontal16,
+
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        state.activityName(entry.key),
-                                      ),
-                                    ),
+                                Text(
+                                  l10n.topActivity,
 
-                                    Text(_duration(entry.value)),
-                                  ],
+                                  style: context.textTheme.bodySmall,
                                 ),
 
-                                AppSpacing.vertical8,
+                                AppSpacing.vertical4,
 
-                                AppLinearProgress(progress: progress),
+                                Text(
+                                  state.topActivityName!,
 
-                                AppSpacing.vertical16,
+                                  style: context.textTheme.titleMedium,
+                                ),
                               ],
-                            );
-                          }).toList(),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    AppSpacing.vertical24,
+                  ],
+
+                  SectionHeader(title: l10n.timeDistribution),
+
+                  AppSpacing.vertical12,
+
+                  AppCard(
+                    child: entries.isEmpty
+                        ? Column(
+                            children: [
+                              Icon(
+                                Icons.donut_small_rounded,
+                                size: 48,
+
+                                color: colors.onSurfaceVariant,
+                              ),
+
+                              AppSpacing.vertical16,
+
+                              Text(l10n.noData),
+                            ],
+                          )
+                        : Column(
+                            children: entries.map((entry) {
+                              final progress = state.trackedSeconds == 0
+                                  ? 0.0
+                                  : entry.value / state.trackedSeconds;
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            state.activityName(entry.key),
+                                          ),
+                                        ),
+
+                                        Text(
+                                          LocalizedTimeFormatter.duration(
+                                            context,
+                                            entry.value,
+                                          ),
+                                        ),
+
+                                        AppSpacing.horizontal8,
+
+                                        Text(
+                                          LocalizedTimeFormatter.percentage(
+                                            context,
+                                            progress,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+
+                                    AppSpacing.vertical12,
+
+                                    TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        begin: 0,
+                                        end: progress,
+                                      ),
+
+                                      duration: AppDurations.slow,
+
+                                      builder: (context, value, child) {
+                                        return AppLinearProgress(
+                                          progress: value,
+                                          height: 8,
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                  ),
+
+                  AppSpacing.vertical24,
+
+                  AppCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+
+                      children: [
+                        Icon(
+                          Icons.auto_awesome_rounded,
+
+                          size: 32,
+
+                          color: colors.tertiary,
                         ),
-                ),
 
-                AppSpacing.vertical24,
+                        AppSpacing.vertical12,
 
-                PrimaryButton(
-                  text: 'AI Insights',
-                  icon: Icons.auto_awesome,
-                  onPressed: () => context.push(AppRoutes.aiInsights),
-                ),
+                        Text(
+                          l10n.aiInsightsTitle,
 
-                AppSpacing.vertical24,
-              ],
-            ),
-          );
-        },
+                          style: context.textTheme.titleLarge,
+                        ),
+
+                        AppSpacing.vertical8,
+
+                        Text(
+                          l10n.aiInsightsDescription,
+
+                          style: context.textTheme.bodyMedium,
+                        ),
+
+                        AppSpacing.vertical24,
+
+                        PrimaryButton(
+                          text: l10n.exploreAiInsights,
+
+                          icon: Icons.auto_awesome_rounded,
+
+                          onPressed: () {
+                            context.push(AppRoutes.aiInsights);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  AppSpacing.vertical32,
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

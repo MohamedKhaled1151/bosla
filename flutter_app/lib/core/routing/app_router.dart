@@ -1,3 +1,11 @@
+import '../../features/ai/ui/screens/ai_planning_screen.dart';
+import '../../features/focus/ui/screens/manual_time_entry_screen.dart';
+import '../../features/activities/ui/screens/activity_editor_screen.dart';
+import '../../features/goals/ui/screens/goal_editor_screen.dart';
+import '../../features/tasks/ui/screens/task_editor_screen.dart';
+import '../../features/studio/logic/studio_cubit.dart';
+import '../../features/studio/ui/screens/studio_screen.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -39,7 +47,7 @@ import '../../features/initial_setup/ui/screens/initial_setup_screen.dart';
 
 // Dashboard
 import '../../features/dashboard/logic/dashboard_cubit.dart';
-import '../../features/main_navigation/ui/screens/main_navigation_screen.dart';
+import '../../features/main_navigation/main_navigation_screen.dart';
 
 // Activities
 import '../../features/activities/logic/activities_cubit.dart';
@@ -91,6 +99,49 @@ abstract final class AppRouter {
       },
 
       routes: [
+        GoRoute(
+          path: AppRoutes.aiPlanning,
+          builder: (_, state) => BlocProvider(
+            create: (_) => getIt<PlannerCubit>()..initialize(),
+            child: const AiPlanningScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.manualTimeEntry,
+          builder: (_, state) => BlocProvider(
+            create: (_) => getIt<FocusCubit>()..initialize(),
+            child: const ManualTimeEntryScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.createActivity,
+          builder: (_, state) => BlocProvider(
+            create: (_) => getIt<ActivitiesCubit>()..loadActivities(),
+            child: const ActivityEditorScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.createGoal,
+          builder: (_, state) => BlocProvider(
+            create: (_) => getIt<TasksCubit>()..initialize(),
+            child: const GoalEditorScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.createTask,
+          builder: (_, state) => BlocProvider(
+            create: (_) => getIt<TasksCubit>()..initialize(),
+            child: const TaskEditorScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.studio,
+          builder: (context, state) => BlocProvider(
+            create: (_) => getIt<StudioCubit>()..load(),
+            child: const StudioScreen(),
+          ),
+        ),
+
         // STARTUP
         GoRoute(
           path: AppRoutes.splash,
@@ -214,6 +265,12 @@ abstract final class AppRouter {
         ),
 
         // MAIN APPLICATION
+        // Bosla standalone account
+        GoRoute(
+          path: AppRoutes.more,
+          builder: (_, state) =>
+              Scaffold(appBar: AppBar(), body: const MoreScreen()),
+        ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
             return MainShell(navigationShell: navigationShell);
@@ -281,15 +338,6 @@ abstract final class AppRouter {
             ),
 
             // MORE
-            StatefulShellBranch(
-              routes: [
-                GoRoute(
-                  path: AppRoutes.more,
-
-                  builder: (context, state) => const MoreScreen(),
-                ),
-              ],
-            ),
           ],
         ),
 

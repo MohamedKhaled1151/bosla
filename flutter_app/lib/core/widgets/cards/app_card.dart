@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../animations/app_motion.dart';
 import '../../themes/app_radius.dart';
 import '../../themes/app_spacing.dart';
 
@@ -25,18 +26,29 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return SizedBox(
-      width: width,
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        color: backgroundColor ?? colors.surfaceContainer,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.cardRadius,
-          side: BorderSide(color: borderColor ?? colors.outline),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(padding: padding, child: child),
+    return AnimatedPress(
+      enabled: onTap != null,
+      scale: 0.985,
+      child: SizedBox(
+        width: width,
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          color: backgroundColor ?? colors.surfaceContainer,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.cardRadius,
+            side: BorderSide(color: borderColor ?? colors.outline),
+          ),
+          child: InkWell(
+            onTap: onTap == null
+                ? null
+                : () {
+                    AppMotion.tap();
+                    onTap?.call();
+                  },
+            child: Padding(padding: padding, child: child),
+          ),
         ),
       ),
     );

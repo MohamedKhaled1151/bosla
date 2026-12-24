@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/animations/app_motion.dart';
+import '../../../../core/themes/app_colors.dart';
+
 String formatFocusTime(int seconds) {
   final duration = Duration(seconds: seconds < 0 ? 0 : seconds);
 
@@ -31,53 +34,135 @@ class FocusTimer extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
+    final accent = isPaused ? AppColors.warning : colors.primary;
+
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
+    final String label;
+
+    if (isPaused) {
+      label = isArabic ? 'متوقف مؤقتًا' : 'PAUSED';
+    } else if (isFocus) {
+      label = isArabic ? 'الوقت المتبقي' : 'REMAINING';
+    } else {
+      label = isArabic ? 'الوقت المنقضي' : 'ELAPSED TIME';
+    }
+
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 280, maxHeight: 280),
+
       child: AspectRatio(
         aspectRatio: 1,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: CircularProgressIndicator(
-                value: 1,
-                strokeWidth: 10,
-                color: colors.surfaceContainerHighest,
+
+        child: AnimatedContainer(
+          duration: AppMotion.duration(context),
+
+          padding: const EdgeInsets.all(10),
+
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+
+            gradient: RadialGradient(
+              colors: [accent.withValues(alpha: 0.08), Colors.transparent],
+            ),
+
+            border: Border.all(color: accent.withValues(alpha: 0.15)),
+
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: isPaused ? 0.03 : 0.10),
+                blurRadius: 28,
               ),
-            ),
+            ],
+          ),
 
-            Positioned.fill(
-              child: CircularProgressIndicator(
-                value: isFocus ? progress : 1,
-                strokeWidth: 10,
-                strokeCap: StrokeCap.round,
-                color: isPaused ? colors.tertiary : colors.primary,
+          child: Stack(
+            alignment: Alignment.center,
+
+            children: [
+              Positioned.fill(
+                child: CircularProgressIndicator(
+                  value: 1,
+                  strokeWidth: 10,
+                  color: colors.surfaceContainerHighest,
+                ),
               ),
-            ),
 
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  formatFocusTime(seconds),
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              Positioned.fill(
+                child: AnimatedProgress(
+                  value: isFocus ? progress : 1.0,
+
+                  builder: (value) {
+                    return CircularProgressIndicator(
+                      value: value,
+                      strokeWidth: 10,
+                      strokeCap: StrokeCap.round,
+                      color: accent,
+                    );
+                  },
                 ),
+              ),
 
-                const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.all(25),
 
-                Text(
-                  isPaused
-                      ? 'PAUSED'
-                      : isFocus
-                      ? 'REMAINING'
-                      : 'ELAPSED TIME',
-                  style: theme.textTheme.labelMedium,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+
+                  children: [
+                    AnimatedSwitcher(
+                      duration: AppMotion.duration(context),
+
+                      child: Icon(
+                        isPaused
+                            ? Icons.pause_circle_outline
+                            : Icons.center_focus_strong_rounded,
+
+                        key: ValueKey(isPaused),
+
+                        size: 24,
+                        color: accent,
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+
+                      child: Text(
+                        formatFocusTime(seconds),
+                        textDirection: TextDirection.ltr,
+
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    AnimatedSwitcher(
+                      duration: AppMotion.duration(context),
+
+                      child: Text(
+                        label,
+                        key: ValueKey(label),
+                        textAlign: TextAlign.center,
+
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: accent,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );

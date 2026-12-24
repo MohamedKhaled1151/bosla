@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../animations/app_motion.dart';
 import '../../themes/app_spacing.dart';
+import '../../themes/app_radius.dart';
+
 import 'app_card.dart';
 
 class MetricCard extends StatelessWidget {
@@ -27,6 +30,7 @@ class MetricCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final accent = iconColor ?? colors.primary;
 
     return AppCard(
       onTap: onTap,
@@ -34,13 +38,42 @@ class MetricCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: iconColor ?? colors.primary, size: 28),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(icon, color: accent, size: 23),
+          ),
+
           AppSpacing.vertical12,
+
           Text(title, style: theme.textTheme.bodyMedium),
+
           AppSpacing.vertical4,
-          Text(value, style: theme.textTheme.headlineSmall),
+
+          AnimatedSwitcher(
+            duration: AppMotion.duration(context),
+            layoutBuilder: (currentChild, previousChildren) {
+              return Stack(
+                alignment: AlignmentDirectional.centerStart,
+                children: [...previousChildren, ?currentChild],
+              );
+            },
+            child: Text(
+              value,
+              key: ValueKey(value),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+
           if (subtitle != null) ...[
             AppSpacing.vertical8,
+
             Text(
               subtitle!,
               style: theme.textTheme.bodySmall?.copyWith(color: subtitleColor),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../themes/app_colors.dart';
+import '../animations/success_animation.dart';
+
 import 'empty_state_widget.dart';
 
 class SuccessStateWidget extends StatelessWidget {
@@ -22,11 +23,9 @@ class SuccessStateWidget extends StatelessWidget {
     return EmptyStateWidget(
       title: title,
       description: description,
-      illustration: const Icon(
-        Icons.check_circle_outline,
-        color: AppColors.success,
-        size: 80,
-      ),
+
+      illustration: const SuccessAnimation(),
+
       actionText: actionText,
       onAction: onContinue,
     );

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/widgets/animations/app_motion.dart';
+import '../../../../core/themes/app_colors.dart';
+
 class AuthHeader extends StatelessWidget {
   const AuthHeader({
     super.key,
@@ -16,40 +19,72 @@ class AuthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-    return Column(
-      children: [
-        Container(
-          width: 76.w,
-          height: 76.w,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFF2563EB).withValues(alpha: 0.12),
-            border: Border.all(
-              color: const Color(0xFF2563EB).withValues(alpha: 0.25),
+    final iconContainerSize = 76.w.clamp(70.0, 95.0).toDouble();
+
+    return FadeSlide(
+      child: Column(
+        children: [
+          Container(
+            width: iconContainerSize,
+            height: iconContainerSize,
+
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+
+              gradient: RadialGradient(
+                colors: [
+                  AppColors.primary.withValues(alpha: 0.18),
+                  AppColors.primary.withValues(alpha: 0.04),
+                ],
+              ),
+
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.25),
+              ),
+
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.12),
+                  blurRadius: 24,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+
+            child: Icon(
+              icon,
+              size: 36.sp.clamp(30.0, 45.0).toDouble(),
+              color: colors.primary,
             ),
           ),
-          child: Icon(icon, size: 36.sp, color: const Color(0xFF60A5FA)),
-        ),
-        SizedBox(height: 24.h),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontSize: 28.sp,
-            fontWeight: FontWeight.w700,
+
+          SizedBox(height: 24.h),
+
+          Text(
+            title,
+            textAlign: TextAlign.center,
+
+            style: theme.textTheme.headlineMedium?.copyWith(
+              fontSize: 28.sp.clamp(24.0, 36.0).toDouble(),
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-        SizedBox(height: 12.h),
-        Text(
-          description,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: const Color(0xFF94A3B8),
-            height: 1.5,
+
+          SizedBox(height: 12.h),
+
+          Text(
+            description,
+            textAlign: TextAlign.center,
+
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+              height: 1.6,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
