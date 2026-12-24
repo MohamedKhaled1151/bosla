@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/themes/app_colors.dart';
+import '../../../../core/themes/app_spacing.dart';
+
+import '../../../../core/widgets/animations/app_motion.dart';
+import '../../../../core/widgets/animations/success_animation.dart';
+import '../../../../core/widgets/cards/app_card.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
+import '../../../../core/widgets/buttons/secondary_button.dart';
+import '../../../../core/widgets/layout/app_scaffold.dart';
+
 import '../../logic/focus_cubit.dart';
 import '../../logic/focus_state.dart';
 
@@ -12,6 +22,8 @@ class FocusCompleteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return BlocBuilder<FocusCubit, FocusState>(
       builder: (context, state) {
@@ -25,121 +37,214 @@ class FocusCompleteScreen extends StatelessWidget {
 
         final reachedTarget = target != null && state.elapsedSeconds >= target;
 
-        return Scaffold(
-          appBar: AppBar(title: const Text('Session Summary')),
+        final cancelled = session.isCancelled;
 
-          body: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(24),
+        final accent = cancelled
+            ? theme.colorScheme.onSurfaceVariant
+            : AppColors.success;
 
-              children: [
-                const SizedBox(height: 30),
+        return AppScaffold(
+          appBar: AppBar(
+            title: Text(isArabic ? 'ملخص الجلسة' : 'Session Summary'),
+          ),
 
-                Icon(
-                  session.isCancelled
-                      ? Icons.stop_circle_outlined
-                      : Icons.check_circle_outline,
+          body: ListView(
+            children: [
+              AppSpacing.vertical24,
 
-                  size: 90,
+              Center(
+                child: SuccessAnimation(
+                  color: accent,
 
-                  color: theme.colorScheme.primary,
+                  icon: cancelled ? Icons.stop_rounded : Icons.check_rounded,
                 ),
+              ),
 
-                const SizedBox(height: 24),
+              AppSpacing.vertical24,
 
+              FadeSlide(
+                child: Column(
+                  children: [
+                    Text(
+                      cancelled
+                          ? (isArabic ? 'انتهت الجلسة' : 'Session ended')
+                          : (isArabic
+                                ? 'وقت استُثمر جيدًا'
+                                : 'Time well spent.'),
+
+                      textAlign: TextAlign.center,
+
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+
+                    AppSpacing.vertical12,
+
+                    Text(
+                      state.activityName(session.activityId),
+
+                      textAlign: TextAlign.center,
+
+                      style: theme.textTheme.bodyMedium,
+                    ),
+
+                    AppSpacing.vertical8,
+
+                    if (!cancelled)
+                      Text(
+                        isArabic
+                            ? 'خطوة جديدة في الاتجاه الصحيح.'
+                            : 'Another step in the right direction.',
+
+                        textAlign: TextAlign.center,
+
+                        style: theme.textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+
+              AppSpacing.vertical32,
+
+              if (state.isBusy) const LinearProgressIndicator(),
+
+              if (state.errorMessage != null) ...[
                 Text(
-                  session.isCancelled ? 'Session ended' : 'Time well spent.',
+                  state.errorMessage!,
 
-                  style: theme.textTheme.headlineMedium,
-
-                  textAlign: TextAlign.center,
+                  style: TextStyle(color: theme.colorScheme.error),
                 ),
 
-                const SizedBox(height: 12),
+                AppSpacing.vertical12,
+              ],
 
-                Text(
-                  state.activityName(session.activityId),
+              FadeSlide(
+                duration: const Duration(milliseconds: 650),
 
-                  textAlign: TextAlign.center,
-                ),
+                child: AppCard(
+                  padding: const EdgeInsets.all(24),
 
-                const SizedBox(height: 32),
+                  child: Column(
+                    children: [
+                      Text(
+                        isArabic ? 'الوقت المسجل' : 'Tracked Time',
 
-                if (state.isBusy) const LinearProgressIndicator(),
+                        style: theme.textTheme.bodyMedium,
+                      ),
 
-                if (state.errorMessage != null)
-                  Text(
-                    state.errorMessage!,
-                    style: TextStyle(color: theme.colorScheme.error),
-                  ),
+                      AppSpacing.vertical16,
 
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
+                      Text(
+                        formatFocusTime(state.elapsedSeconds),
 
-                    child: Column(
-                      children: [
-                        const Text('Tracked Time'),
+                        textDirection: TextDirection.ltr,
 
-                        const SizedBox(height: 12),
-
-                        Text(
-                          formatFocusTime(state.elapsedSeconds),
-
-                          style: theme.textTheme.displaySmall,
+                        style: theme.textTheme.displaySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w700,
                         ),
+                      ),
 
-                        const Divider(height: 32),
+                      const Divider(height: 36),
 
-                        ListTile(
-                          title: const Text('Paused Time'),
+                      _SummaryRow(
+                        title: isArabic ? 'وقت التوقف' : 'Paused Time',
 
-                          trailing: Text(formatFocusTime(state.pausedSeconds)),
-                        ),
+                        value: formatFocusTime(state.pausedSeconds),
+                      ),
 
-                        if (target != null)
-                          ListTile(
-                            title: const Text('Focus Target'),
+                      if (target != null) ...[
+                        AppSpacing.vertical16,
 
-                            trailing: Text(
-                              reachedTarget ? 'Reached' : 'Not reached',
-                            ),
-                          ),
+                        _SummaryRow(
+                          title: isArabic ? 'هدف التركيز' : 'Focus Target',
 
-                        ListTile(
-                          title: const Text('Status'),
+                          value: reachedTarget
+                              ? (isArabic ? 'تحقق' : 'Reached')
+                              : (isArabic ? 'لم يتحقق' : 'Not reached'),
 
-                          trailing: Text(session.status),
+                          color: reachedTarget
+                              ? AppColors.success
+                              : AppColors.warning,
                         ),
                       ],
-                    ),
+
+                      AppSpacing.vertical16,
+
+                      _SummaryRow(
+                        title: isArabic ? 'الحالة' : 'Status',
+
+                        value: cancelled
+                            ? (isArabic ? 'ملغاة' : 'Cancelled')
+                            : (isArabic ? 'مكتملة' : 'Completed'),
+
+                        color: accent,
+                      ),
+                    ],
                   ),
                 ),
+              ),
 
-                const SizedBox(height: 32),
+              AppSpacing.vertical32,
 
-                FilledButton(
-                  onPressed: state.isBusy
-                      ? null
-                      : () => Navigator.of(context).pop(),
+              PrimaryButton(
+                text: isArabic ? 'العودة للرئيسية' : 'Back to Home',
 
-                  child: const Text('Back to Home'),
-                ),
+                icon: Icons.home_outlined,
 
-                const SizedBox(height: 12),
+                onPressed: state.isBusy
+                    ? null
+                    : () => Navigator.of(context).pop(),
+              ),
 
-                OutlinedButton(
-                  onPressed: state.isBusy
-                      ? null
-                      : context.read<FocusCubit>().dismissSummary,
+              AppSpacing.vertical12,
 
-                  child: const Text('Start Another Session'),
-                ),
-              ],
-            ),
+              SecondaryButton(
+                text: isArabic ? 'ابدأ جلسة أخرى' : 'Start Another Session',
+
+                icon: Icons.refresh_rounded,
+
+                onPressed: state.isBusy
+                    ? null
+                    : context.read<FocusCubit>().dismissSummary,
+              ),
+
+              AppSpacing.vertical24,
+            ],
           ),
         );
       },
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.title, required this.value, this.color});
+
+  final String title;
+  final String value;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Row(
+      children: [
+        Expanded(child: Text(title, style: theme.textTheme.bodyMedium)),
+
+        AppSpacing.horizontal12,
+
+        Text(
+          value,
+
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: color,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
     );
   }
 }

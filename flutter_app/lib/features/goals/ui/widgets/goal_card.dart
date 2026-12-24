@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/data/models/goal/goal_model.dart';
+import '../../../../core/themes/app_colors.dart';
+import '../../../../core/themes/app_spacing.dart';
+import '../../../../core/widgets/cards/app_card.dart';
+import '../../../../core/widgets/indicators/linear_progress.dart';
 
 class GoalCard extends StatelessWidget {
   const GoalCard({
@@ -17,7 +21,6 @@ class GoalCard extends StatelessWidget {
   });
 
   final GoalModel goal;
-
   final double progress;
 
   final int completedTasks;
@@ -35,16 +38,28 @@ class GoalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
+    final accent = goal.isCompleted
+        ? AppColors.success
+        : theme.colorScheme.primary;
+
+    final safeProgress = progress.isFinite
+        ? progress.clamp(0.0, 1.0).toDouble()
+        : 0.0;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+
+      child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+
           children: [
             Row(
               children: [
                 CircleAvatar(
+                  backgroundColor: accent.withValues(alpha: 0.12),
+                  foregroundColor: accent,
+
                   child: Icon(
                     goal.isCompleted
                         ? Icons.check_circle_outline
@@ -52,7 +67,7 @@ class GoalCard extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(width: 12),
+                AppSpacing.horizontal12,
 
                 Expanded(
                   child: Text(goal.title, style: theme.textTheme.titleLarge),
@@ -60,18 +75,22 @@ class GoalCard extends StatelessWidget {
 
                 PopupMenuButton<String>(
                   enabled: !isBusy,
+
                   onSelected: (value) {
                     switch (value) {
                       case 'edit':
                         onEdit();
                         break;
+
                       case 'delete':
                         onDelete();
                         break;
+
                       default:
                         onStatusChanged(value);
                     }
                   },
+
                   itemBuilder: (_) => const [
                     PopupMenuItem(value: 'edit', child: Text('Edit')),
                     PopupMenuItem(value: 'active', child: Text('Activate')),
@@ -88,48 +107,73 @@ class GoalCard extends StatelessWidget {
             ),
 
             if (goal.description != null) ...[
-              const SizedBox(height: 12),
+              AppSpacing.vertical12,
               Text(goal.description!),
             ],
 
-            const SizedBox(height: 16),
+            AppSpacing.vertical16,
 
             Row(
               children: [
-                Text('$completedTasks/$totalTasks tasks'),
-                const Spacer(),
+                Expanded(
+                  child: Text(
+                    '$completedTasks/$totalTasks tasks',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+
                 Text(
-                  '${(progress * 100).round()}%',
-                  style: theme.textTheme.titleMedium,
+                  '${(safeProgress * 100).round()}%',
+
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
 
-            const SizedBox(height: 10),
+            AppSpacing.vertical12,
 
-            LinearProgressIndicator(value: progress),
+            AppLinearProgress(progress: safeProgress, height: 8, color: accent),
 
-            const SizedBox(height: 16),
+            AppSpacing.vertical16,
 
             Wrap(
-              spacing: 12,
-              runSpacing: 6,
+              spacing: 10,
+              runSpacing: 8,
+
               children: [
-                Text(goal.priority.toUpperCase()),
-                Text(goal.status),
+                Chip(
+                  label: Text(goal.priority.toUpperCase()),
+                  visualDensity: VisualDensity.compact,
+                ),
+
+                Chip(
+                  label: Text(goal.status),
+                  visualDensity: VisualDensity.compact,
+                ),
+
                 if (goal.targetDate != null)
-                  Text(
-                    MaterialLocalizations.of(
-                      context,
-                    ).formatMediumDate(goal.targetDate!),
+                  Chip(
+                    avatar: const Icon(Icons.calendar_today_outlined, size: 15),
+
+                    label: Text(
+                      MaterialLocalizations.of(
+                        context,
+                      ).formatMediumDate(goal.targetDate!),
+                    ),
+
+                    visualDensity: VisualDensity.compact,
                   ),
               ],
             ),
 
-            const SizedBox(height: 12),
+            AppSpacing.vertical12,
 
             TextButton.icon(
               onPressed: isBusy || !goal.isActive ? null : onAddTask,
+
               icon: const Icon(Icons.add),
               label: const Text('Add Task'),
             ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../animations/app_motion.dart';
+
 class AppLinearProgress extends StatelessWidget {
   const AppLinearProgress({
     super.key,
@@ -20,12 +22,17 @@ class AppLinearProgress extends StatelessWidget {
 
     final value = progress.isFinite ? progress.clamp(0.0, 1.0).toDouble() : 0.0;
 
-    return LinearProgressIndicator(
+    return AnimatedProgress(
       value: value,
-      minHeight: height,
-      color: color ?? colors.primary,
-      backgroundColor: backgroundColor ?? colors.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(999),
+      builder: (animatedValue) {
+        return LinearProgressIndicator(
+          value: animatedValue,
+          minHeight: height,
+          color: color ?? colors.primary,
+          backgroundColor: backgroundColor ?? colors.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(999),
+        );
+      },
     );
   }
 }

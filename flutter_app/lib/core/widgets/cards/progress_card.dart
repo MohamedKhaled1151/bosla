@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../themes/app_spacing.dart';
+import '../indicators/linear_progress.dart';
+
 import 'app_card.dart';
 
 class ProgressCard extends StatelessWidget {
@@ -22,7 +24,6 @@ class ProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     final color = progressColor ?? theme.colorScheme.primary;
 
     final value = progress.isFinite ? progress.clamp(0.0, 1.0).toDouble() : 0.0;
@@ -35,21 +36,24 @@ class ProgressCard extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+
               Text(
                 '${(value * 100).round()}%',
-                style: theme.textTheme.labelLarge?.copyWith(color: color),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: color,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
+
           AppSpacing.vertical16,
-          LinearProgressIndicator(
-            value: value,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(999),
-            color: color,
-          ),
+
+          AppLinearProgress(progress: value, height: 8, color: color),
+
           if (subtitle != null) ...[
             AppSpacing.vertical12,
+
             Text(subtitle!, style: theme.textTheme.bodySmall),
           ],
         ],

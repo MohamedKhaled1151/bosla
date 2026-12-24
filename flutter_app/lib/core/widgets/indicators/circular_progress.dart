@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../animations/app_motion.dart';
+
 class AppCircularProgress extends StatelessWidget {
   const AppCircularProgress({
     super.key,
@@ -31,15 +33,21 @@ class AppCircularProgress extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           SizedBox.expand(
-            child: CircularProgressIndicator(
+            child: AnimatedProgress(
               value: value,
-              strokeWidth: strokeWidth,
-              strokeCap: StrokeCap.round,
-              color: color ?? colors.primary,
-              backgroundColor: trackColor ?? colors.surfaceContainerHighest,
+              builder: (animatedValue) {
+                return CircularProgressIndicator(
+                  value: animatedValue,
+                  strokeWidth: strokeWidth,
+                  strokeCap: StrokeCap.round,
+                  color: color ?? colors.primary,
+                  backgroundColor: trackColor ?? colors.surfaceContainerHighest,
+                );
+              },
             ),
           ),
-          if (child != null) ?child,
+
+          ?child,
         ],
       ),
     );

@@ -1,69 +1,226 @@
 {
-  "@@locale": "ar",
-
-  "appName": "بوصلة",
-  "appTagline": "خطط وفق واقعك",
-
-  "home": "الرئيسية",
-  "planner": "التخطيط",
-  "tasks": "المهام",
-  "insights": "الرؤى",
-  "more": "المزيد",
-
-  "activities": "الأنشطة",
-  "goals": "الأهداف",
-  "focus": "التركيز",
-  "sessions": "الجلسات",
-  "analytics": "التحليلات",
-  "calendar": "التقويم",
-  "notifications": "الإشعارات",
-
-  "profile": "الملف الشخصي",
-  "settings": "الإعدادات",
-
-  "continueText": "متابعة",
-  "getStarted": "ابدأ الآن",
-  "next": "التالي",
-  "skip": "تخطي",
-  "back": "رجوع",
-  "save": "حفظ",
-  "cancel": "إلغاء",
-  "confirm": "تأكيد",
-  "delete": "حذف",
-  "edit": "تعديل",
-  "done": "تم",
-  "retry": "إعادة المحاولة",
-  "search": "بحث",
-  "loading": "جارٍ التحميل...",
-  "success": "تم بنجاح",
-
-  "login": "تسجيل الدخول",
-  "register": "إنشاء حساب",
-  "logout": "تسجيل الخروج",
-  "email": "البريد الإلكتروني",
-  "password": "كلمة المرور",
-  "confirmPassword": "تأكيد كلمة المرور",
-  "forgotPassword": "نسيت كلمة المرور؟",
-  "fullName": "الاسم بالكامل",
-  "verificationCode": "رمز التحقق",
-
-  "startFocus": "ابدأ جلسة تركيز",
-  "pause": "إيقاف مؤقت",
-  "resume": "استئناف",
-  "stop": "إيقاف",
-
-  "today": "اليوم",
-  "thisWeek": "هذا الأسبوع",
-  "dailyTarget": "الهدف اليومي",
-  "trackedTime": "الوقت المسجل",
-
-  "noInternet": "لا يوجد اتصال بالإنترنت",
-  "somethingWentWrong": "حدث خطأ ما",
-  "noData": "لا توجد بيانات متاحة",
-
-  "language": "اللغة",
-  "theme": "المظهر",
-  "darkMode": "الوضع الداكن",
-  "lightMode": "الوضع الفاتح",
-  "systemMode": "إعدادات النظام"
+    "@@locale":  "ar",
+    "appName":  "بوصلة",
+    "appTagline":  "خطط وفق واقعك",
+    "home":  "الرئيسية",
+    "planner":  "التخطيط",
+    "tasks":  "المهام",
+    "insights":  "الرؤى",
+    "more":  "المزيد",
+    "activities":  "الأنشطة",
+    "goals":  "الأهداف",
+    "focus":  "التركيز",
+    "sessions":  "الجلسات",
+    "analytics":  "التحليلات",
+    "calendar":  "التقويم",
+    "notifications":  "الإشعارات",
+    "profile":  "الملف الشخصي",
+    "settings":  "الإعدادات",
+    "continueText":  "متابعة",
+    "getStarted":  "ابدأ الآن",
+    "next":  "التالي",
+    "skip":  "تخطي",
+    "back":  "رجوع",
+    "save":  "حفظ",
+    "cancel":  "إلغاء",
+    "confirm":  "تأكيد",
+    "delete":  "حذف",
+    "edit":  "تعديل",
+    "done":  "تم",
+    "retry":  "إعادة المحاولة",
+    "search":  "بحث",
+    "loading":  "جارٍ التحميل...",
+    "success":  "تم بنجاح",
+    "login":  "تسجيل الدخول",
+    "register":  "إنشاء حساب",
+    "logout":  "تسجيل الخروج",
+    "email":  "البريد الإلكتروني",
+    "password":  "كلمة المرور",
+    "confirmPassword":  "تأكيد كلمة المرور",
+    "forgotPassword":  "نسيت كلمة المرور؟",
+    "fullName":  "الاسم بالكامل",
+    "verificationCode":  "رمز التحقق",
+    "startFocus":  "ابدأ جلسة تركيز",
+    "pause":  "إيقاف مؤقت",
+    "resume":  "استئناف",
+    "stop":  "إيقاف",
+    "today":  "اليوم",
+    "thisWeek":  "هذا الأسبوع",
+    "dailyTarget":  "الهدف اليومي",
+    "trackedTime":  "الوقت المسجل",
+    "noInternet":  "لا يوجد اتصال بالإنترنت",
+    "somethingWentWrong":  "حدث خطأ ما",
+    "noData":  "لا توجد بيانات متاحة",
+    "language":  "اللغة",
+    "theme":  "المظهر",
+    "darkMode":  "الوضع الداكن",
+    "lightMode":  "الوضع الفاتح",
+    "systemMode":  "إعدادات النظام",
+    "analyticsSubtitle":  "افهم أين يذهب وقتك",
+    "lastSevenDays":  "آخر ٧ أيام",
+    "dailyAverage":  "المتوسط اليومي",
+    "weeklyActivity":  "النشاط الأسبوعي",
+    "achievements":  "إنجازاتك",
+    "tasksCompleted":  "المهام المكتملة",
+    "goalsCompleted":  "الأهداف المحققة",
+    "topActivity":  "أكثر نشاط استغراقا للوقت",
+    "timeDistribution":  "توزيع الوقت",
+    "aiInsightsTitle":  "رؤى الذكاء الاصطناعي",
+    "aiInsightsDescription":  "اكتشف أنماط استخدام وقتك وحسن تخطيطك",
+    "exploreAiInsights":  "استكشف الرؤى الذكية",
+    "completedSessionDetails":  "الجلسات المكتملة بعد خصم فترات التوقف",
+    "dailyCapacityTitle":  "القدرة الإنتاجية اليومية",
+    "capacityTarget":  "من أصل {value} متاحة يوميا",
+    "@capacityTarget":  {
+                            "placeholders":  {
+                                                 "value":  {
+                                                               "type":  "String"
+                                                           }
+                                             }
+                        },
+    "noCapacityTarget":  "لم يتم تحديد هدف يومي",
+    "capacityUsed":  "تم استخدام {value}",
+    "@capacityUsed":  {
+                          "placeholders":  {
+                                               "value":  {
+                                                             "type":  "String"
+                                                         }
+                                           }
+                      },
+    "capacityRemaining":  "المتبقي {value}",
+    "@capacityRemaining":  {
+                               "placeholders":  {
+                                                    "value":  {
+                                                                  "type":  "String"
+                                                              }
+                                                }
+                           },
+    "capacityExceeded":  "تجاوزت الهدف بمقدار {value}",
+    "@capacityExceeded":  {
+                              "placeholders":  {
+                                                   "value":  {
+                                                                 "type":  "String"
+                                                             }
+                                               }
+                          },
+    "configureCapacity":  "حدد هدفك اليومي من إعدادات التخطيط",
+    "plannedActualTitle":  "الوقت المخطط مقابل الفعلي",
+    "activatePlanComparison":  "فعل خطة للفترة المحددة لمقارنة وقتك",
+    "selectedPlanLabel":  "الخطة المختارة",
+    "plannedTimeLabel":  "الوقت المخطط",
+    "actualTimeLabel":  "الوقت الفعلي المسجل",
+    "noTimeDifference":  "لا يوجد فرق في الوقت",
+    "moreThanPlanned":  "أكثر من المخطط بمقدار {value}",
+    "@moreThanPlanned":  {
+                             "placeholders":  {
+                                                  "value":  {
+                                                                "type":  "String"
+                                                            }
+                                              }
+                         },
+    "lessThanPlanned":  "أقل من المخطط بمقدار {value}",
+    "@lessThanPlanned":  {
+                             "placeholders":  {
+                                                  "value":  {
+                                                                "type":  "String"
+                                                            }
+                                              }
+                         },
+    "noScheduledWork":  "لا يوجد وقت عمل مجدول",
+    "percentageOfPlan":  "{value} من الوقت المخطط",
+    "@percentageOfPlan":  {
+                              "placeholders":  {
+                                                   "value":  {
+                                                                 "type":  "String"
+                                                             }
+                                               }
+                          },
+    "planningComparisonNote":  "مقارنة الوقت المجدول بالجلسات المسجلة خلال نفس الأيام",
+    "planningLoadError":  "تعذر تحميل بيانات التخطيط",
+    "capacityLoadError":  "تعذر تحميل القدرة الإنتاجية",
+    "totalTrackedTime":  "إجمالي الوقت المسجل",
+    "completeSessionHint":  "أكمل جلسة لعرض وقتك هنا",
+    "shareReport":  "مشاركة تقرير الإنتاجية",
+    "shareReportError":  "تعذر فتح قائمة المشاركة",
+    "productivityReport":  "تقرير الإنتاجية",
+    "completedSessionsLabel":  "الجلسات المكتملة",
+    "durationHours":  "{value} س",
+    "@durationHours":  {
+                           "placeholders":  {
+                                                "value":  {
+                                                              "type":  "String"
+                                                          }
+                                            }
+                       },
+    "durationMinutes":  "{value} د",
+    "@durationMinutes":  {
+                             "placeholders":  {
+                                                  "value":  {
+                                                                "type":  "String"
+                                                            }
+                                              }
+                         },
+    "durationSeconds":  "{value} ث",
+    "@durationSeconds":  {
+                             "placeholders":  {
+                                                  "value":  {
+                                                                "type":  "String"
+                                                            }
+                                              }
+                         },
+    "metricPercent":  "{value}٪",
+    "@metricPercent":  {
+                           "placeholders":  {
+                                                "value":  {
+                                                              "type":  "String"
+                                                          }
+                                            }
+                       },
+    "studioTitle":  "بوصلة ستوديو",
+    "studioWorkspace":  "مساحة عملك",
+    "studioSubtitle":  "أدر مشاريعك وعملاءك وقيمة وقتك.",
+    "studioProjects":  "المشاريع",
+    "studioNewProject":  "مشروع جديد",
+    "studioEditProject":  "تعديل المشروع",
+    "studioProjectDetails":  "تفاصيل المشروع",
+    "studioProjectName":  "اسم المشروع",
+    "studioClientName":  "اسم العميل",
+    "studioLinkedActivity":  "النشاط المرتبط",
+    "studioActivityHint":  "يتم احتساب جميع الجلسات المكتملة لهذا النشاط.",
+    "studioHourly":  "بالساعة",
+    "studioFixed":  "سعر ثابت",
+    "studioHourlyRate":  "سعر الساعة",
+    "studioFixedPrice":  "سعر المشروع",
+    "studioBilling":  "طريقة الحساب",
+    "studioCurrency":  "العملة",
+    "studioTrackedTime":  "وقت العمل المسجل",
+    "studioProjectValue":  "قيمة المشروع",
+    "studioReceived":  "المبلغ المستلم",
+    "studioRemaining":  "المبلغ المتبقي",
+    "studioFinancialOverview":  "نظرة مالية عامة",
+    "studioEffectiveRate":  "سعر الساعة الفعلي",
+    "studioUpdatePayment":  "تحديث المبلغ المستلم",
+    "studioPaymentHint":  "أدخل إجمالي المبلغ المستلم من العميل حتى الآن.",
+    "studioActive":  "نشطة",
+    "studioArchived":  "مؤرشفة",
+    "studioArchive":  "أرشفة المشروع",
+    "studioRestore":  "استعادة المشروع",
+    "studioArchiveHint":  "الأرشفة لا توقف تتبع الوقت.",
+    "studioStartWork":  "ابدأ العمل",
+    "studioRequired":  "هذا الحقل مطلوب.",
+    "studioInvalidAmount":  "أدخل مبلغا صحيحا.",
+    "studioActivityConflict":  "هذا النشاط مرتبط بمشروع آخر.",
+    "studioLockedPricing":  "لا يمكن تغيير السعر والعملة بعد إنشاء المشروع.",
+    "studioSaveError":  "تعذر حفظ المشروع.",
+    "studioLoadError":  "تعذر تحميل المشاريع.",
+    "studioProjectNotFound":  "المشروع غير موجود.",
+    "studioNeedActivity":  "تحتاج إلى نشاط متاح",
+    "studioCreateActivityHint":  "أنشئ نشاطا مخصصا للمشروع أولا.",
+    "studioNoProjects":  "لا توجد مشاريع",
+    "studioNoArchived":  "لا توجد مشاريع مؤرشفة.",
+    "studioEmptyDescription":  "أنشئ مشروعك الأول وابدأ تتبع وقتك.",
+    "studioShareReport":  "مشاركة تقرير العمل",
+    "studioReportTitle":  "تقرير العمل",
+    "studioReportFooter":  "تم الإعداد باستخدام بوصلة ستوديو",
+    "studioShareError":  "تعذرت مشاركة التقرير."
 }

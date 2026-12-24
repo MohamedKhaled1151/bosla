@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/data/models/planner/plan_model.dart';
 
+import '../../../../core/themes/app_spacing.dart';
+import '../../../../core/utils/extensions/context_extensions.dart';
+
+import '../../../../core/widgets/cards/app_card.dart';
+import '../../../../core/widgets/buttons/primary_button.dart';
+
 class PlanCard extends StatelessWidget {
   const PlanCard({
     super.key,
@@ -21,123 +27,218 @@ class PlanCard extends StatelessWidget {
   final double progress;
 
   final int plannedMinutes;
+
   final int completedCount;
+
   final int totalItems;
 
   final bool isBusy;
 
   final VoidCallback onEdit;
+
   final VoidCallback onDelete;
+
   final ValueChanged<String> onStatusChanged;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ar =
+        Localizations.localeOf(context).languageCode == 'ar';
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
+    final colors = context.colorScheme;
 
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final period = switch (plan.planType) {
+      'weekly' => ar ? 'خطة أسبوعية' : 'Weekly plan',
+      'monthly' => ar ? 'خطة شهرية' : 'Monthly plan',
+      'custom' => ar ? 'خطة مخصصة' : 'Custom plan',
+      _ => ar ? 'خطة يومية' : 'Daily plan',
+    };
 
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(plan.title, style: theme.textTheme.titleLarge),
-                ),
+    final status = switch (plan.status) {
+      'active' => ar ? 'نشطة' : 'Active',
+      'completed' => ar ? 'مكتملة' : 'Completed',
+      'cancelled' => ar ? 'ملغاة' : 'Cancelled',
+      _ => ar ? 'مسودة' : 'Draft',
+    };
 
-                PopupMenuButton<String>(
-                  enabled: !isBusy,
+    final hours = plannedMinutes ~/ 60;
 
-                  onSelected: (value) {
-                    if (value == 'edit') {
-                      onEdit();
-                    } else if (value == 'delete') {
-                      onDelete();
-                    } else {
-                      onStatusChanged(value);
-                    }
-                  },
+    final minutes = plannedMinutes % 60;
 
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'edit', child: Text('Edit plan')),
-                    PopupMenuItem(value: 'active', child: Text('Activate')),
-                    PopupMenuItem(value: 'completed', child: Text('Complete')),
-                    PopupMenuItem(
-                      value: 'cancelled',
-                      child: Text('Cancel plan'),
+    final localizations = MaterialLocalizations.of(context);
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.calendar_month_rounded,
+
+                color: colors.primary,
+
+                size: 30,
+              ),
+
+              AppSpacing.horizontal12,
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
+                  children: [
+                    Text(
+                      plan.title,
+
+                      style: context.textTheme.titleLarge,
                     ),
-                    PopupMenuItem(value: 'delete', child: Text('Delete')),
+
+                    Text(
+                      '$period • $status',
+
+                      style: context.textTheme.bodySmall,
+                    ),
                   ],
                 ),
-              ],
+              ),
+
+              PopupMenuButton<String>(
+                enabled: !isBusy,
+
+                onSelected: (action) {
+                  if (action == 'edit') {
+                    onEdit();
+                    return;
+                  }
+
+                  if (action == 'delete') {
+                    onDelete();
+                    return;
+                  }
+
+                  onStatusChanged(action);
+                },
+
+                itemBuilder: (_) => [
+                  if (plan.isDraft || plan.isActive)
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Text(context.l10n.edit),
+                    ),
+
+                  if (plan.isActive)
+                    PopupMenuItem(
+                      value: 'completed',
+
+                      child: Text(
+                        ar ? 'إنهاء الخطة' : 'Complete plan',
+                      ),
+                    ),
+
+                  if (plan.isDraft || plan.isActive)
+                    PopupMenuItem(
+                      value: 'cancelled',
+
+                      child: Text(
+                        ar ? 'إلغاء الخطة' : 'Cancel plan',
+                      ),
+                    ),
+
+                  PopupMenuItem(
+                    value: 'delete',
+
+                    child: Text(
+                      context.l10n.delete,
+
+                      style: TextStyle(
+                        color: colors.error,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+
+          AppSpacing.vertical16,
+
+          Text(
+            '${localizations.formatMediumDate(plan.startDate)}'
+                ' — '
+                '${localizations.formatMediumDate(plan.endDate)}',
+
+            style: context.textTheme.bodySmall,
+          ),
+
+          AppSpacing.vertical16,
+
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  ar ? 'تقدم الخطة' : 'Plan progress',
+                ),
+              ),
+
+              Text(
+                '${(progress * 100).round()}%',
+
+                style: context.textTheme.titleMedium?.copyWith(
+                  color: colors.primary,
+                ),
+              ),
+            ],
+          ),
+
+          AppSpacing.vertical12,
+
+          TweenAnimationBuilder<double>(
+            tween: Tween(
+              begin: 0.0,
+              end: progress.clamp(0.0, 1.0).toDouble(),
             ),
 
-            Text('${plan.planType.toUpperCase()} · ${plan.status}'),
+            duration: const Duration(milliseconds: 350),
 
-            const SizedBox(height: 16),
+            builder: (context, value, child) {
+              return LinearProgressIndicator(
+                value: value,
 
-            Row(
-              children: [
-                const Text('Plan progress'),
+                minHeight: 8,
 
-                const Spacer(),
+                borderRadius: BorderRadius.circular(12),
+              );
+            },
+          ),
 
-                Text(
-                  '${(progress * 100).round()}%',
-                  style: theme.textTheme.titleMedium,
-                ),
-              ],
-            ),
+          AppSpacing.vertical16,
 
-            const SizedBox(height: 10),
+          Text(
+            ar
+                ? '$hours ساعة و$minutes دقيقة'
+                ' • $completedCount/$totalItems مكتملة'
+                : '${hours}h ${minutes}m'
+                ' • $completedCount/$totalItems completed',
+          ),
 
-            LinearProgressIndicator(value: progress),
+          if (plan.isDraft) ...[
+            AppSpacing.vertical16,
 
-            const SizedBox(height: 20),
+            PrimaryButton(
+              text: ar ? 'تفعيل الخطة' : 'Activate plan',
 
-            Row(
-              children: [
-                Expanded(
-                  child: _Metric(
-                    title: 'Planned',
-                    value: '${plannedMinutes ~/ 60}h ${plannedMinutes % 60}m',
-                  ),
-                ),
+              icon: Icons.check_circle_outline,
 
-                Expanded(
-                  child: _Metric(
-                    title: 'Completed',
-                    value: '$completedCount/$totalItems',
-                  ),
-                ),
-              ],
+              onPressed: isBusy
+                  ? null
+                  : () => onStatusChanged('active'),
             ),
           ],
-        ),
+        ],
       ),
-    );
-  }
-}
-
-class _Metric extends StatelessWidget {
-  const _Metric({required this.title, required this.value});
-
-  final String title;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(value, style: Theme.of(context).textTheme.titleLarge),
-
-        const SizedBox(height: 6),
-
-        Text(title),
-      ],
     );
   }
 }

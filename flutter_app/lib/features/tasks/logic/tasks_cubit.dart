@@ -29,7 +29,9 @@ class TasksCubit extends Cubit<TasksState> {
   bool get _blocked =>
       isClosed || state.isLoading || state.isSaving || !state.isReady;
 
+  // ==================================================
   // Load Data
+  // ==================================================
 
   Future<void> initialize() async {
     if (isClosed || _initializing || state.isSaving) {
@@ -73,7 +75,9 @@ class TasksCubit extends Cubit<TasksState> {
     }
   }
 
+  // ==================================================
   // Search & Filters
+  // ==================================================
 
   void search(String query) {
     if (isClosed) return;
@@ -87,7 +91,9 @@ class TasksCubit extends Cubit<TasksState> {
     emit(state.copyWith(filter: filter));
   }
 
+  // ==================================================
   // Tasks Management
+  // ==================================================
 
   Future<bool> saveTask({String? id, required TaskRequest request}) {
     return _execute(() async {
@@ -125,7 +131,9 @@ class TasksCubit extends Cubit<TasksState> {
     });
   }
 
+  // ==================================================
   // Goals Management
+  // ==================================================
 
   Future<GoalModel?> saveGoal({
     String? id,
@@ -154,25 +162,35 @@ class TasksCubit extends Cubit<TasksState> {
     });
   }
 
+  // ==================================================
+  // Delete Goal & Linked Tasks
+  // ==================================================
+
   Future<bool> deleteGoal(String id) {
     return _execute(() async {
-      if (state.tasksForGoal(id).isNotEmpty) {
-        throw StateError('Remove or reassign linked tasks first.');
-      }
-
       await _goalRepository.deleteGoal(id);
 
       if (isClosed) return;
 
+      final updatedGoals = state.goals.where((goal) => goal.id != id).toList();
+
+      final updatedTasks = state.tasks
+          .where((task) => task.goalId != id)
+          .toList();
+
       emit(
         state.copyWith(
-          goals: state.goals.where((item) => item.id != id).toList(),
+          goals: updatedGoals,
+          tasks: updatedTasks,
+          clearError: true,
         ),
       );
     });
   }
 
-  // Update Local State With Server Response
+  // ==================================================
+  // Update Local Task State
+  // ==================================================
 
   void _upsertTask(TaskModel task) {
     if (isClosed) return;
@@ -190,6 +208,10 @@ class TasksCubit extends Cubit<TasksState> {
     emit(state.copyWith(tasks: tasks));
   }
 
+  // ==================================================
+  // Update Local Goal State
+  // ==================================================
+
   void _upsertGoal(GoalModel goal) {
     if (isClosed) return;
 
@@ -206,7 +228,9 @@ class TasksCubit extends Cubit<TasksState> {
     emit(state.copyWith(goals: goals));
   }
 
+  // ==================================================
   // Request Execution
+  // ==================================================
 
   Future<bool> _execute(Future<void> Function() operation) async {
     if (_blocked) return false;
@@ -230,6 +254,10 @@ class TasksCubit extends Cubit<TasksState> {
     }
   }
 
+  // ==================================================
+  // Error Handling
+  // ==================================================
+
   String _getError(Object error) {
     if (error is StateError) {
       return error.message;
@@ -250,12 +278,20 @@ class TasksCubit extends Cubit<TasksState> {
         }
       }
 
+      if (error.response?.statusCode == 404) {
+        return 'The requested item was not found.';
+      }
+
       if (error.response?.statusCode == 409) {
         return 'This operation conflicts with existing data.';
       }
 
       if (error.response?.statusCode == 422) {
         return 'Please check the entered information.';
+      }
+
+      if (error.response?.statusCode == 500) {
+        return 'An unexpected server error occurred.';
       }
 
       return 'Unable to connect to Bosla.';

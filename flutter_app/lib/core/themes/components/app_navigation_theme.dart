@@ -1,34 +1,28 @@
 import 'package:flutter/material.dart';
-import '../../constants/app_sizes.dart';
 
 abstract final class AppNavigationTheme {
-  static NavigationBarThemeData build(ColorScheme colors) {
+  static NavigationBarThemeData build(ColorScheme c) {
+    Color tint(Set<WidgetState> s) =>
+        s.contains(WidgetState.selected) ? c.primary : c.onSurfaceVariant;
     return NavigationBarThemeData(
-      height: AppSizes.bottomNavHeight,
+      height: 68,
       elevation: 0,
-      backgroundColor: colors.surfaceContainer,
+      backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
-
-      indicatorColor: colors.primary.withValues(alpha: 0.15),
-
-      labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
-        final selected = states.contains(WidgetState.selected);
-
-        return TextStyle(
+      indicatorColor: Colors.transparent,
+      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(size: 24, color: tint(s)),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (s) => TextStyle(
           fontSize: 11,
-          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-          color: selected ? colors.primary : colors.onSurfaceVariant,
-        );
-      }),
-
-      iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
-        final selected = states.contains(WidgetState.selected);
-
-        return IconThemeData(
-          size: 24,
-          color: selected ? colors.primary : colors.onSurfaceVariant,
-        );
-      }),
+          fontWeight: s.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : FontWeight.w400,
+          color: tint(s),
+        ),
+      ),
     );
   }
 }

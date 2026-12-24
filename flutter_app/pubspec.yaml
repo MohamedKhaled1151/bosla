@@ -77,7 +77,6 @@ dependencies:
   # Platform Features
   image_picker: ^1.2.4
   share_plus: ^13.3.1
-  home_widget: ^0.10.0
 
   # Subscription & Payments
   in_app_purchase: ^3.3.1

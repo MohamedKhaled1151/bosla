@@ -433,6 +433,546 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System Default'**
   String get systemMode;
+
+  /// No description provided for @analyticsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Understand where your time goes.'**
+  String get analyticsSubtitle;
+
+  /// No description provided for @lastSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get lastSevenDays;
+
+  /// No description provided for @dailyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily average'**
+  String get dailyAverage;
+
+  /// No description provided for @weeklyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly activity'**
+  String get weeklyActivity;
+
+  /// No description provided for @achievements.
+  ///
+  /// In en, this message translates to:
+  /// **'Your achievements'**
+  String get achievements;
+
+  /// No description provided for @tasksCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks completed'**
+  String get tasksCompleted;
+
+  /// No description provided for @goalsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals completed'**
+  String get goalsCompleted;
+
+  /// No description provided for @topActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Top activity'**
+  String get topActivity;
+
+  /// No description provided for @timeDistribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Time distribution'**
+  String get timeDistribution;
+
+  /// No description provided for @aiInsightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Insights'**
+  String get aiInsightsTitle;
+
+  /// No description provided for @aiInsightsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover patterns and improve your planning.'**
+  String get aiInsightsDescription;
+
+  /// No description provided for @exploreAiInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore AI Insights'**
+  String get exploreAiInsights;
+
+  /// No description provided for @completedSessionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed sessions, excluding pauses.'**
+  String get completedSessionDetails;
+
+  /// No description provided for @dailyCapacityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Capacity'**
+  String get dailyCapacityTitle;
+
+  /// No description provided for @capacityTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'of {value} daily target'**
+  String capacityTarget(String value);
+
+  /// No description provided for @noCapacityTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'No daily target configured'**
+  String get noCapacityTarget;
+
+  /// No description provided for @capacityUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} used'**
+  String capacityUsed(String value);
+
+  /// No description provided for @capacityRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} remaining'**
+  String capacityRemaining(String value);
+
+  /// No description provided for @capacityExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} above target'**
+  String capacityExceeded(String value);
+
+  /// No description provided for @configureCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your daily target in Planning Preferences.'**
+  String get configureCapacity;
+
+  /// No description provided for @plannedActualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned vs Actual'**
+  String get plannedActualTitle;
+
+  /// No description provided for @activatePlanComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate a plan for the selected period to compare your time.'**
+  String get activatePlanComparison;
+
+  /// No description provided for @selectedPlanLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected plan'**
+  String get selectedPlanLabel;
+
+  /// No description provided for @plannedTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned time'**
+  String get plannedTimeLabel;
+
+  /// No description provided for @actualTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual tracked time'**
+  String get actualTimeLabel;
+
+  /// No description provided for @noTimeDifference.
+  ///
+  /// In en, this message translates to:
+  /// **'No time difference'**
+  String get noTimeDifference;
+
+  /// No description provided for @moreThanPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} more than planned'**
+  String moreThanPlanned(String value);
+
+  /// No description provided for @lessThanPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} less than planned'**
+  String lessThanPlanned(String value);
+
+  /// No description provided for @noScheduledWork.
+  ///
+  /// In en, this message translates to:
+  /// **'No scheduled work time.'**
+  String get noScheduledWork;
+
+  /// No description provided for @percentageOfPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} of planned duration'**
+  String percentageOfPlan(String value);
+
+  /// No description provided for @planningComparisonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Compares scheduled work with tracked sessions during matching dates.'**
+  String get planningComparisonNote;
+
+  /// No description provided for @planningLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load planning data.'**
+  String get planningLoadError;
+
+  /// No description provided for @capacityLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load daily capacity.'**
+  String get capacityLoadError;
+
+  /// No description provided for @totalTrackedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Total tracked time'**
+  String get totalTrackedTime;
+
+  /// No description provided for @completeSessionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a session to see your time here.'**
+  String get completeSessionHint;
+
+  /// No description provided for @shareReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Share productivity report'**
+  String get shareReport;
+
+  /// No description provided for @shareReportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open the sharing menu.'**
+  String get shareReportError;
+
+  /// No description provided for @productivityReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity Report'**
+  String get productivityReport;
+
+  /// No description provided for @completedSessionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed sessions'**
+  String get completedSessionsLabel;
+
+  /// No description provided for @durationHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}h'**
+  String durationHours(String value);
+
+  /// No description provided for @durationMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}m'**
+  String durationMinutes(String value);
+
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}s'**
+  String durationSeconds(String value);
+
+  /// No description provided for @metricPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String metricPercent(String value);
+
+  /// No description provided for @studioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bosla Studio'**
+  String get studioTitle;
+
+  /// No description provided for @studioWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Your workspace'**
+  String get studioWorkspace;
+
+  /// No description provided for @studioSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage projects, clients and billable time.'**
+  String get studioSubtitle;
+
+  /// No description provided for @studioProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get studioProjects;
+
+  /// No description provided for @studioNewProject.
+  ///
+  /// In en, this message translates to:
+  /// **'New project'**
+  String get studioNewProject;
+
+  /// No description provided for @studioEditProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit project'**
+  String get studioEditProject;
+
+  /// No description provided for @studioProjectDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Project details'**
+  String get studioProjectDetails;
+
+  /// No description provided for @studioProjectName.
+  ///
+  /// In en, this message translates to:
+  /// **'Project name'**
+  String get studioProjectName;
+
+  /// No description provided for @studioClientName.
+  ///
+  /// In en, this message translates to:
+  /// **'Client name'**
+  String get studioClientName;
+
+  /// No description provided for @studioLinkedActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked activity'**
+  String get studioLinkedActivity;
+
+  /// No description provided for @studioActivityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All completed sessions for this activity are included.'**
+  String get studioActivityHint;
+
+  /// No description provided for @studioHourly.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly'**
+  String get studioHourly;
+
+  /// No description provided for @studioFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed price'**
+  String get studioFixed;
+
+  /// No description provided for @studioHourlyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly rate'**
+  String get studioHourlyRate;
+
+  /// No description provided for @studioFixedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Project price'**
+  String get studioFixedPrice;
+
+  /// No description provided for @studioBilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing method'**
+  String get studioBilling;
+
+  /// No description provided for @studioCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get studioCurrency;
+
+  /// No description provided for @studioTrackedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracked work time'**
+  String get studioTrackedTime;
+
+  /// No description provided for @studioProjectValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Project value'**
+  String get studioProjectValue;
+
+  /// No description provided for @studioReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get studioReceived;
+
+  /// No description provided for @studioRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get studioRemaining;
+
+  /// No description provided for @studioFinancialOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial overview'**
+  String get studioFinancialOverview;
+
+  /// No description provided for @studioEffectiveRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Effective hourly rate'**
+  String get studioEffectiveRate;
+
+  /// No description provided for @studioUpdatePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Update payment'**
+  String get studioUpdatePayment;
+
+  /// No description provided for @studioPaymentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the total amount received from the client so far.'**
+  String get studioPaymentHint;
+
+  /// No description provided for @studioActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get studioActive;
+
+  /// No description provided for @studioArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get studioArchived;
+
+  /// No description provided for @studioArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive project'**
+  String get studioArchive;
+
+  /// No description provided for @studioRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore project'**
+  String get studioRestore;
+
+  /// No description provided for @studioArchiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Archiving does not stop time tracking.'**
+  String get studioArchiveHint;
+
+  /// No description provided for @studioStartWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Start working'**
+  String get studioStartWork;
+
+  /// No description provided for @studioRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get studioRequired;
+
+  /// No description provided for @studioInvalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount.'**
+  String get studioInvalidAmount;
+
+  /// No description provided for @studioActivityConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This activity is already linked.'**
+  String get studioActivityConflict;
+
+  /// No description provided for @studioLockedPricing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pricing and currency are fixed after creation.'**
+  String get studioLockedPricing;
+
+  /// No description provided for @studioSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save the project.'**
+  String get studioSaveError;
+
+  /// No description provided for @studioLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load projects.'**
+  String get studioLoadError;
+
+  /// No description provided for @studioProjectNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Project not found.'**
+  String get studioProjectNotFound;
+
+  /// No description provided for @studioNeedActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an available activity'**
+  String get studioNeedActivity;
+
+  /// No description provided for @studioCreateActivityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a dedicated activity first.'**
+  String get studioCreateActivityHint;
+
+  /// No description provided for @studioNoProjects.
+  ///
+  /// In en, this message translates to:
+  /// **'No projects'**
+  String get studioNoProjects;
+
+  /// No description provided for @studioNoArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived projects.'**
+  String get studioNoArchived;
+
+  /// No description provided for @studioEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first project and start tracking.'**
+  String get studioEmptyDescription;
+
+  /// No description provided for @studioShareReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Share work report'**
+  String get studioShareReport;
+
+  /// No description provided for @studioReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Work report'**
+  String get studioReportTitle;
+
+  /// No description provided for @studioReportFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepared with Bosla Studio'**
+  String get studioReportFooter;
+
+  /// No description provided for @studioShareError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to share the report.'**
+  String get studioShareError;
 }
 
 class _AppLocalizationsDelegate

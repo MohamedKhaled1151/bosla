@@ -1,4 +1,6 @@
 abstract final class AppRoutes {
+  static const String studio = '/studio';
+
   // Startup
   static const String splash = '/';
   static const String onboarding = '/onboarding';

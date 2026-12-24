@@ -2,26 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/data/models/focus/focus_launch_arguments.dart';
+import '../../../../core/data/models/task/task_model.dart';
+
 import '../../../../core/di/injection.dart';
 import '../../../../core/routing/app_routes.dart';
 
-import '../../../../core/themes/app_colors.dart';
 import '../../../../core/themes/app_spacing.dart';
 import '../../../../core/utils/extensions/context_extensions.dart';
 
-import '../../../../core/widgets/cards/app_card.dart';
-import '../../../../core/widgets/cards/metric_card.dart';
-import '../../../../core/widgets/buttons/app_icon_button.dart';
-import '../../../../core/widgets/buttons/primary_button.dart';
-import '../../../../core/widgets/layout/app_header.dart';
-import '../../../../core/widgets/layout/section_header.dart';
+import '../../../../core/widgets/feedback/app_dialog.dart';
 
 import '../../../analytics/logic/analytics_cubit.dart';
 
-import '../../logic/dashboard_cubit.dart';
-import '../../logic/dashboard_state.dart';
+import '../../../focus/logic/focus_cubit.dart';
+import '../../../focus/logic/focus_state.dart';
 
-class DashboardScreen extends StatelessWidget {
+import '../widgets/dashboard_compass.dart';
+import '../widgets/current_focus_card.dart';
+import '../widgets/upcoming_task_card.dart';
+
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     required this.onActivities,
@@ -35,295 +36,555 @@ class DashboardScreen extends StatelessWidget {
   final VoidCallback onTasks;
   final VoidCallback onFocus;
 
-  Future<void> _refresh(BuildContext context) async {
-    final dashboardCubit = context.read<DashboardCubit>();
-    final analyticsCubit = context.read<AnalyticsCubit>();
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
 
-    await Future.wait<void>([
-      dashboardCubit.loadDashboard(),
-      analyticsCubit.load(),
-    ]);
+class _DashboardScreenState extends State<DashboardScreen>
+    with WidgetsBindingObserver {
+  final FocusCubit _focus = getIt<FocusCubit>();
+
+  final AnalyticsCubit _analytics = getIt<AnalyticsCubit>();
+
+  bool _opening = false;
+
+  bool _visible = false;
+
+  bool _foreground = true;
+
+  bool _shown = false;
+
+  bool _confirming = false;
+
+  bool get _arabic {
+    return Localizations.localeOf(context).languageCode == 'ar';
   }
 
-  Future<void> _openAndRefresh(BuildContext context, String route) async {
-    await context.push(route);
+  String _text(String english, String arabic) {
+    return _arabic ? arabic : english;
+  }
 
-    if (!context.mounted) return;
+  @override
+  void initState() {
+    super.initState();
 
-    await _refresh(context);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (_confirming) return;
+
+    final visible =
+        TickerMode.valuesOf(context).enabled &&
+        (ModalRoute.isCurrentOf(context) ?? true);
+
+    _syncVisibility(visible);
+  }
+
+  void _syncVisibility(bool shown) {
+    _shown = shown;
+
+    final visible = shown && _foreground;
+
+    if (_visible == visible) return;
+
+    _visible = visible;
+
+    _focus.setForeground(visible);
+
+    if (visible) {
+      _analytics.load();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+
+    _syncVisibility(_shown);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+
+    _focus.close();
+
+    _analytics.close();
+
+    super.dispose();
+  }
+
+  Future<void> _refresh() async {
+    await Future.wait<void>([_focus.initialize(), _analytics.load()]);
+  }
+
+  List<TaskModel> _todayTasks(List<TaskModel> tasks) {
+    final today = DateTime.now();
+
+    final result = tasks.where((task) {
+      return !task.isCancelled &&
+          DateUtils.isSameDay(task.scheduledDate, today);
+    }).toList();
+
+    result.sort((a, b) {
+      if (a.isCompleted != b.isCompleted) {
+        return a.isCompleted ? 1 : -1;
+      }
+
+      return (a.scheduledTime ?? '99:99').compareTo(b.scheduledTime ?? '99:99');
+    });
+
+    return result;
+  }
+
+  Future<void> _startTask(TaskModel task) async {
+    if (_opening ||
+        task.isCompleted ||
+        task.isCancelled ||
+        _focus.state.hasActiveSession ||
+        !_focus.state.isReady) {
+      return;
+    }
+
+    _opening = true;
+
+    try {
+      await context.push(
+        AppRoutes.startFocus,
+        extra: FocusLaunchArguments(
+          title: task.title,
+          taskId: task.id,
+          activityId: task.activityId,
+          projectId: task.projectId,
+          durationSeconds: task.estimatedDurationSeconds,
+          quickTimer: true,
+        ),
+      );
+    } finally {
+      _opening = false;
+    }
+  }
+
+  Future<void> _finishSession() async {
+    if (_confirming || _focus.state.isBusy) return;
+
+    final sessionId = _focus.state.session?.id;
+
+    if (sessionId == null) return;
+
+    _confirming = true;
+
+    bool confirmed = false;
+
+    try {
+      confirmed = await AppDialog.confirm(
+        context,
+        title: _text('End session?', 'إنهاء الجلسة؟'),
+        message: _text(
+          'Your tracked time will be saved. The task will keep its current status.',
+          'سيتم حفظ الوقت المسجل مع الاحتفاظ بحالة المهمة الحالية.',
+        ),
+        confirmText: context.l10n.save,
+        cancelText: context.l10n.cancel,
+      );
+    } finally {
+      _confirming = false;
+    }
+
+    if (!mounted ||
+        !confirmed ||
+        _focus.isClosed ||
+        _focus.state.session?.id != sessionId) {
+      return;
+    }
+
+    await _focus.endSession();
+
+    if (!mounted || _focus.state.hasActiveSession) return;
+
+    if (_focus.state.completedSession != null) {
+      _focus.dismissSummary();
+
+      await _analytics.load();
+    }
   }
 
   String _formatDuration(int seconds) {
-    final minutes = seconds ~/ 60;
+    final duration = Duration(seconds: seconds);
 
-    return '${minutes ~/ 60}h ${minutes % 60}m';
+    final hours = duration.inHours;
+
+    final minutes = duration.inMinutes.remainder(60);
+
+    if (seconds < 60) {
+      return _arabic ? '$seconds ث' : '${seconds}s';
+    }
+
+    return _arabic ? '$hours س $minutes د' : '${hours}h ${minutes}m';
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<AnalyticsCubit>()..load(),
+    final colors = context.colorScheme;
 
-      child: Builder(
-        builder: (context) {
-          return BlocBuilder<DashboardCubit, DashboardState>(
-            builder: (context, state) {
-              return SafeArea(
-                child: RefreshIndicator(
-                  onRefresh: () => _refresh(context),
+    final typography = context.textTheme;
 
-                  child: ListView(
-                    physics: const AlwaysScrollableScrollPhysics(),
+    return SafeArea(
+      top: false,
+      child: BlocBuilder<AnalyticsCubit, AnalyticsState>(
+        bloc: _analytics,
+        builder: (context, analytics) {
+          final tasks = _todayTasks(analytics.tasks);
 
-                    padding: AppSpacing.screenPadding,
+          final completedTasks = tasks.where((task) => task.isCompleted).length;
 
-                    children: [
-                      AppHeader(
-                        title: state.firstName.isEmpty
-                            ? 'Welcome to Bosla'
-                            : 'Hello, ${state.firstName}',
+          return BlocBuilder<FocusCubit, FocusState>(
+            bloc: _focus,
+            builder: (context, focus) {
+              final session = focus.session;
 
-                        subtitle: context.l10n.appTagline,
+              final active = focus.hasActiveSession;
 
-                        trailing: AppIconButton(
-                          icon: Icons.notifications_outlined,
-                          tooltip: context.l10n.notifications,
+              final isFocus =
+                  active &&
+                  session?.isFocus == true &&
+                  (session?.targetDurationSeconds ?? 0) > 0;
 
-                          onPressed: () =>
-                              context.push(AppRoutes.notifications),
-                        ),
+              final busy = focus.isBusy || focus.isLoading || !focus.isReady;
+
+              final currentTask = analytics.tasks
+                  .where((task) => task.id == session?.taskId)
+                  .firstOrNull;
+
+              final upcoming = tasks
+                  .where((task) => task.id != session?.taskId)
+                  .take(3)
+                  .toList();
+
+              final presence = focus.presenceCheck;
+
+              return RefreshIndicator(
+                onRefresh: _refresh,
+                child: ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 40),
+                  children: [
+                    Text(
+                      MaterialLocalizations.of(
+                        context,
+                      ).formatFullDate(DateTime.now()),
+                      style: typography.labelLarge?.copyWith(
+                        color: colors.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    AppSpacing.vertical4,
+
+                    Text(
+                      _text("Today's Focus", 'تركيز اليوم'),
+                      style: typography.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+
+                    AppSpacing.vertical32,
+
+                    if (focus.isLoading && !active)
+                      const SizedBox(
+                        height: 256,
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else
+                      DashboardCompass(
+                        seconds: active
+                            ? isFocus
+                                  ? focus.remainingSeconds
+                                  : focus.elapsedSeconds
+                            : 0,
+
+                        progress: isFocus ? focus.progress : 0,
+
+                        isPaused: session?.isPaused ?? false,
+
+                        isFocus: isFocus,
+
+                        isActive: active,
+
+                        onTap: widget.onFocus,
                       ),
 
-                      AppSpacing.vertical24,
+                    AppSpacing.vertical32,
 
-                      if (state.isLoading) const LinearProgressIndicator(),
+                    if (focus.errorMessage != null ||
+                        analytics.error != null) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _text(
+                                'Unable to refresh some data',
+                                'تعذر تحديث بعض البيانات',
+                              ),
+                              style: typography.bodySmall?.copyWith(
+                                color: colors.error,
+                              ),
+                            ),
+                          ),
 
-                      if (state.errorMessage != null) ...[
-                        Text(
-                          state.errorMessage!,
-                          style: TextStyle(color: context.colorScheme.error),
-                        ),
-
-                        AppSpacing.vertical12,
-                      ],
-
-                      SectionHeader(
-                        title: context.l10n.today,
-                        actionText: context.l10n.insights,
-
-                        onAction: () {
-                          context.go(AppRoutes.analytics);
-                        },
+                          IconButton(
+                            onPressed: _refresh,
+                            icon: const Icon(Icons.refresh),
+                          ),
+                        ],
                       ),
 
                       AppSpacing.vertical16,
+                    ],
 
-                      BlocBuilder<AnalyticsCubit, AnalyticsState>(
-                        builder: (context, analytics) {
-                          if (analytics.isLoading) {
-                            return const AppCard(
-                              child: Center(child: CircularProgressIndicator()),
-                            );
-                          }
+                    if (presence != null &&
+                        presence.isPending &&
+                        !presence.isExpired) ...[
+                      Card(
+                        child: Padding(
+                          padding: AppSpacing.cardPadding,
+                          child: Column(
+                            children: [
+                              Text(
+                                _text('Still focused?', 'لسه مركز؟'),
+                                style: typography.titleMedium,
+                              ),
 
-                          if (analytics.error != null) {
-                            return AppCard(
-                              child: Column(
+                              AppSpacing.vertical12,
+
+                              Wrap(
+                                spacing: 12,
                                 children: [
-                                  Text(analytics.error!),
-
-                                  AppSpacing.vertical12,
+                                  FilledButton(
+                                    onPressed: busy
+                                        ? null
+                                        : () {
+                                            _focus.respondToPresence(true);
+                                          },
+                                    child: Text(_text('Yes', 'أيوه')),
+                                  ),
 
                                   TextButton(
-                                    onPressed: () => _refresh(context),
-
-                                    child: Text(context.l10n.retry),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-
-                            children: [
-                              MetricCard(
-                                title: context.l10n.trackedTime,
-
-                                value: _formatDuration(
-                                  analytics.trackedSeconds,
-                                ),
-
-                                icon: Icons.timer_outlined,
-
-                                subtitle:
-                                    '${analytics.visibleSessions.length} completed sessions',
-                              ),
-
-                              AppSpacing.vertical24,
-
-                              const SectionHeader(title: 'Overall Progress'),
-
-                              AppSpacing.vertical16,
-
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: MetricCard(
-                                      title: 'Tasks done',
-
-                                      value: '${analytics.completedTasks}',
-
-                                      icon: Icons.task_alt,
-                                      iconColor: AppColors.success,
-                                    ),
-                                  ),
-
-                                  AppSpacing.horizontal12,
-
-                                  Expanded(
-                                    child: MetricCard(
-                                      title: 'Goals achieved',
-
-                                      value: '${analytics.completedGoals}',
-
-                                      icon: Icons.flag_outlined,
-                                      iconColor: AppColors.aiPrimary,
+                                    onPressed: busy
+                                        ? null
+                                        : () {
+                                            _focus.respondToPresence(false);
+                                          },
+                                    child: Text(
+                                      _text('I got distracted', 'اتشتت'),
                                     ),
                                   ),
                                 ],
                               ),
                             ],
-                          );
-                        },
+                          ),
+                        ),
                       ),
-
-                      AppSpacing.vertical24,
-
-                      PrimaryButton(
-                        text: context.l10n.startFocus,
-                        icon: Icons.play_arrow_rounded,
-
-                        onPressed: () =>
-                            _openAndRefresh(context, AppRoutes.startFocus),
-                      ),
-
-                      AppSpacing.vertical24,
-
-                      const SectionHeader(title: 'Quick Actions'),
 
                       AppSpacing.vertical16,
+                    ],
 
-                      Row(
-                        children: [
-                          Expanded(
-                            child: MetricCard(
-                              title: context.l10n.activities,
-                              value: 'Manage',
-                              icon: Icons.bolt_outlined,
+                    if (active && session != null) ...[
+                      CurrentFocusCard(
+                        title:
+                            currentTask?.title ??
+                            focus.activityName(session.activityId),
 
-                              onTap: () => _openAndRefresh(
-                                context,
-                                AppRoutes.activities,
-                              ),
-                            ),
-                          ),
+                        startedAt: session.startedAt,
 
-                          AppSpacing.horizontal12,
+                        elapsedSeconds: focus.elapsedSeconds,
 
-                          Expanded(
-                            child: MetricCard(
-                              title: context.l10n.planner,
-                              value: 'Plan',
-                              icon: Icons.calendar_today_outlined,
+                        remainingSeconds: focus.remainingSeconds,
 
-                              onTap: onPlanner,
-                            ),
-                          ),
-                        ],
-                      ),
+                        progress: focus.progress,
 
-                      AppSpacing.vertical12,
+                        isPaused: session.isPaused,
 
-                      Row(
-                        children: [
-                          Expanded(
-                            child: MetricCard(
-                              title: context.l10n.tasks,
-                              value: 'Manage',
-                              icon: Icons.task_alt,
+                        isFocus: isFocus,
 
-                              onTap: onTasks,
-                            ),
-                          ),
+                        isBusy: busy,
 
-                          AppSpacing.horizontal12,
+                        onPauseResume: () {
+                          if (session.isPaused) {
+                            _focus.resumeSession();
+                          } else {
+                            _focus.pauseSession();
+                          }
+                        },
 
-                          Expanded(
-                            child: MetricCard(
-                              title: context.l10n.goals,
-                              value: 'Progress',
-                              icon: Icons.track_changes,
-
-                              onTap: () =>
-                                  _openAndRefresh(context, AppRoutes.goals),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      AppSpacing.vertical24,
-
-                      AppCard(
-                        onTap: () =>
-                            _openAndRefresh(context, AppRoutes.aiInsights),
-
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.auto_awesome,
-                              color: AppColors.aiPrimary,
-                            ),
-
-                            AppSpacing.horizontal16,
-
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-
-                                children: [
-                                  Text(
-                                    'Bosla Intelligence',
-
-                                    style: context.textTheme.titleMedium,
-                                  ),
-
-                                  AppSpacing.vertical8,
-
-                                  Text(
-                                    'Understand your habits '
-                                    'and improve your plans.',
-
-                                    style: context.textTheme.bodyMedium,
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const Icon(Icons.chevron_right),
-                          ],
-                        ),
+                        onComplete: _finishSession,
                       ),
 
                       AppSpacing.vertical24,
                     ],
-                  ),
+
+                    if (!analytics.isLoading && analytics.error == null) ...[
+                      _buildStatistics(
+                        completedTasks: completedTasks,
+                        totalTasks: tasks.length,
+                        trackedSeconds: analytics.trackedSeconds,
+                        sessions: analytics.visibleSessions.length,
+                      ),
+
+                      AppSpacing.vertical24,
+                    ],
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _text('UPCOMING', 'المهام القادمة'),
+                            style: typography.labelLarge?.copyWith(
+                              color: colors.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: _arabic ? 0 : 1,
+                            ),
+                          ),
+                        ),
+
+                        TextButton(
+                          onPressed: widget.onPlanner,
+                          child: Text(_text('View Calendar', 'عرض التقويم')),
+                        ),
+                      ],
+                    ),
+
+                    AppSpacing.vertical8,
+
+                    if (analytics.isLoading) const LinearProgressIndicator(),
+
+                    if (upcoming.isEmpty &&
+                        analytics.error == null &&
+                        !analytics.isLoading)
+                      _buildEmptyState(),
+
+                    ...upcoming.map(
+                      (task) => UpcomingTaskCard(
+                        task: task,
+                        enabled: !busy && !active,
+                        onStart: () => _startTask(task),
+                      ),
+                    ),
+
+                    if (upcoming.isNotEmpty)
+                      Center(
+                        child: TextButton(
+                          onPressed: widget.onTasks,
+                          child: Text(
+                            _text('View all tasks', 'عرض جميع المهام'),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               );
             },
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildStatistics({
+    required int completedTasks,
+    required int totalTasks,
+    required int trackedSeconds,
+    required int sessions,
+  }) {
+    return Row(
+      children: [
+        Expanded(
+          child: _metric(
+            '$completedTasks/$totalTasks',
+            _text('Tasks', 'المهام'),
+          ),
+        ),
+
+        _divider(),
+
+        Expanded(
+          child: _metric(
+            _formatDuration(trackedSeconds),
+            _text('Logged time', 'الوقت المسجل'),
+          ),
+        ),
+
+        _divider(),
+
+        Expanded(child: _metric('$sessions', _text('Sessions', 'الجلسات'))),
+      ],
+    );
+  }
+
+  Widget _metric(String value, String label) {
+    return Column(
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            style: context.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+
+        AppSpacing.vertical4,
+
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: context.textTheme.bodySmall?.copyWith(
+            color: context.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _divider() {
+    return Container(width: 1, height: 32, color: context.colorScheme.outline);
+  }
+
+  Widget _buildEmptyState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          Icon(
+            Icons.event_available_outlined,
+            color: context.colorScheme.onSurfaceVariant,
+            size: 36,
+          ),
+
+          AppSpacing.vertical12,
+
+          Text(
+            _text(
+              'No other tasks scheduled today',
+              'لا توجد مهام أخرى مجدولة اليوم',
+            ),
+            textAlign: TextAlign.center,
+            style: context.textTheme.bodyMedium,
+          ),
+
+          AppSpacing.vertical8,
+
+          TextButton.icon(
+            onPressed: widget.onTasks,
+            icon: const Icon(Icons.add_rounded),
+            label: Text(_text('Choose a task', 'اختيار مهمة')),
+          ),
+        ],
       ),
     );
   }
